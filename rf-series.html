@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RF系列 - LEDCTRL.PRO</title>
+
+    <!-- 资源预加载和优化 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 使用精简版Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        neonPurple: '#9C27B0',
+                        neonPink: '#E91E63',
+                    },
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-cyan {
+                text-shadow: 0 0 15px rgba(0, 188, 212, 0.8), 0 0 30px rgba(0, 188, 212, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-cyan {
+                box-shadow: 0 0 12px rgba(0, 188, 212, 0.7), 0 0 24px rgba(0, 188, 212, 0.3);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-tech-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 50%, #00BCD4 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+            }
+            .product-card-hover {
+                transition: all 0.3s ease;
+            }
+            .product-card-hover:hover {
+                transform: translateY(-8px);
+            }
+            .filter-active {
+                background: rgba(0, 188, 212, 0.2);
+                border-color: rgba(0, 188, 212, 0.8);
+                color: #00BCD4;
+            }
+            .feature-card {
+                transition: all 0.3s ease;
+            }
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 188, 212, 0.1);
+            }
+            .skeleton {
+                background: linear-gradient(90deg, #0F2B5B 25%, #1a3b75 50%, #0F2B5B 75%);
+                background-size: 200% 100%;
+                animation: loading 1.5s infinite;
+            }
+            @keyframes loading {
+                0% { background-position: 200% 0; }
+                100% { background-position: -200% 0; }
+            }
+            @keyframes gradientShift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space">
+    <!-- 动态粒子背景 -->
+    <div id="particle-container"
+        class="fixed inset-0 pointer-events-none z-0 opacity-0 transition-opacity duration-1000"></div>
+
+    <!-- 顶部导航 -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300 shadow-lg shadow-neonBlue/5">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                        <i class="fa fa-microchip text-white text-xl"></i>
+                    </div>
+                    <h1
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                        LED<span class="text-accentCyan">CTRL</span>.PRO
+                    </h1>
+                </a>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ko hidden">제품
+                    센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </nav>
+
+            <div class="flex gap-2">
+                <button data-lang="zh"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10 filter-active">中文</button>
+                <button data-lang="en"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">English</button>
+                <button data-lang="ja"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">日本語</button>
+                <button data-lang="ko"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">한국어</button>
+
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10"
+                    aria-label="菜单">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu"
+            class="hidden md:hidden absolute top-full left-0 right-0 bg-deepSpace/95 backdrop-blur-md border-t border-neonBlue/20 px-6 py-4 transform transition-transform duration-300 origin-top">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ko hidden">제품 센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-zh">首页</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+        <span class="mx-2">/</span>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-zh">产品中心</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-en hidden">Products</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ja hidden">製品センター</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ko hidden">제품 센터</a>
+
+        <span class="mx-2">/</span>
+        <span class="text-accentCyan lang-zh">RF系列</span>
+        <span class="text-accentCyan lang-en hidden">RF Series</span>
+        <span class="text-accentCyan lang-ja hidden">RFシリーズ</span>
+        <span class="text-accentCyan lang-ko hidden">RF 시리즈</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <!-- 系列标题区域 -->
+        <div class="max-w-6xl mx-auto mb-12">
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-24 h-24 md:w-32 md:h-32 bg-tech-gradient-animated flex items-center justify-center rounded-xl flex-shrink-0">
+                    <i class="fa fa-signal text-5xl text-white"></i>
+                </div>
+                <div>
+                    <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                        <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">产品系列</span>
+                        <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Product Series</span>
+                    </div>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow lang-zh">
+                        RF射频控制器系列
+                    </h2>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow lang-en hidden">
+                        RF Radio Frequency Controller Series
+                    </h2>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-zh">
+                        我们的RF系列控制器采用2.4GHz无线射频技术，提供更远的传输距离和更强的抗干扰能力。支持一对一、一对多控制模式，适用于需要远距离控制的大型场所和复杂环境。内置先进的跳频技术，确保在多设备环境下的稳定运行。
+                    </p>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-en hidden">
+                        Our RF series controllers use 2.4GHz wireless radio frequency technology, providing longer transmission distance and stronger anti-interference capability. Supporting one-to-one and one-to-many control modes, suitable for large places and complex environments requiring long-distance control. Equipped with advanced frequency hopping technology to ensure stable operation in multi-device environments.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系列特点 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列特点</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Features</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-rss text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">远距离传输</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Long-distance Transmission</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">空旷环境下传输距离可达50-100米，穿透能力强，可穿透2-3堵墙体仍保持稳定连接</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Transmission distance up to 50-100 meters in open environment with strong penetration, maintaining stable connection even through 2-3 walls</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-shield text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">抗干扰能力强</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Strong Anti-interference</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">采用自适应跳频技术，可在复杂电磁环境中自动避开干扰频率，确保信号稳定</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Using adaptive frequency hopping technology, it can automatically avoid interference frequencies in complex electromagnetic environments to ensure signal stability</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-sitemap text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">灵活组网控制</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Flexible Networking</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">支持1对1、1对多控制模式，单控制器可最多连接32个接收器，实现分区控制</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Supports 1-to-1 and 1-to-many control modes, a single controller can connect up to 32 receivers for zone control</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-bolt text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">快速响应速度</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Fast Response Speed</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">指令响应时间小于100ms，操作无延迟感，适合需要实时控制的场景</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Command response time less than 100ms, no delay in operation, suitable for scenarios requiring real-time control</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-random text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">多频道可选</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Multiple Channels</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">提供16个可选工作频道，可有效避免同区域多系统之间的相互干扰</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">16 optional working channels to effectively avoid mutual interference between multiple systems in the same area</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-thermometer-half text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">宽温稳定工作</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Wide Temperature Operation</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">-20℃至+60℃宽温工作范围，适应各种恶劣环境安装使用</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Wide temperature operating range from -20℃ to +60℃, suitable for installation and use in various harsh environments</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 应用场景 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">应用场景</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Application Scenarios</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/1067/600/400" alt="大型商场照明控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">大型商业空间</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Large Commercial Spaces</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">商场、超市、购物中心等大面积场所的分区照明控制</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Zoned lighting control for large area places such as shopping malls, supermarkets and shopping centers</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/1076/600/400" alt="户外景观照明" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">户外景观工程</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Outdoor Landscape Projects</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">建筑外墙、公园、广场等户外场景的远程照明控制</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Remote lighting control for outdoor scenes such as building facades, parks and squares</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/169/600/400" alt="工业照明控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">工业场所应用</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Industrial Applications</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">工厂车间、仓库、大型厂房的分区照明管理系统</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Zoned lighting management systems for factory workshops, warehouses and large factories</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品列表 -->
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列产品</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Products</h3>
+            
+            <!-- 搜索和筛选 -->
+            <div
+                class="mb-8 bg-darkBlue/30 rounded-xl border border-neonBlue/20 p-5 shadow-lg shadow-neonBlue/5">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-lightGlow/50"></i>
+                        <input type="text" id="rf-search" placeholder="搜索RF控制器型号..."
+                            class="w-full pl-10 pr-4 py-3 bg-deepSpace/60 border border-neonBlue/30 rounded-lg focus:outline-none focus:border-accentCyan transition-colors text-lightGlow"
+                            aria-label="搜索产品">
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-lightGlow/60 lang-zh">排序方式:</span>
+                        <span class="text-sm text-lightGlow/60 lang-en hidden">Sort by:</span>
+
+                        <select id="rf-sort"
+                            class="bg-darkBlue/60 border border-neonBlue/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-accentCyan transition-colors">
+                            <option value="newest" class="lang-zh">最新发布</option>
+                            <option value="newest" class="lang-en hidden">Newest</option>
+                            <option value="popular" class="lang-zh">最受欢迎</option>
+                            <option value="popular" class="lang-en hidden">Most Popular</option>
+                            <option value="price-low" class="lang-zh">价格从低到高</option>
+                            <option value="price-low" class="lang-en hidden">Price: Low to High</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 产品网格 -->
+            <div id="rf-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 产品卡片1 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group product-card" data-product-id="rf-100">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/id/119/600/400" alt="RF-100 基础射频控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-neonBlue/80 text-white text-xs px-2 py-1 rounded lang-zh">
+                            热销
+                        </div>
+                        <div class="absolute top-3 right-3 bg-neonBlue/80 text-white text-xs px-2 py-1 rounded lang-en hidden">
+                            Hot
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            RF-100
+                            <span class="ml-2 text-xs bg-accentCyan/20 text-accentCyan px-2 py-0.5 rounded lang-zh">基础款</span>
+                            <span class="ml-2 text-xs bg-accentCyan/20 text-accentCyan px-2 py-0.5 rounded lang-en hidden">Basic</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            入门级RF控制器，传输距离50米，支持1对5控制，适合中小型场所使用
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            Entry-level RF controller with 50m transmission distance, supports 1-to-5 control, suitable for small and medium places
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥79.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=RF-100" 
+                                    class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片2 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group product-card" data-product-id="rf-200">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/id/160/600/400" alt="RF-200 增强型射频控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-neonPink/80 text-white text-xs px-2 py-1 rounded lang-zh">
+                            新品
+                        </div>
+                        <div class="absolute top-3 right-3 bg-neonPink/80 text-white text-xs px-2 py-1 rounded lang-en hidden">
+                            New
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2">RF-200</h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            增强型RF控制器，传输距离80米，支持1对16控制，带场景模式和定时功能
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            Enhanced RF controller with 80m transmission distance, supports 1-to-16 control, with scene modes and timing function
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥129.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=RF-200" 
+                                    class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片3 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group product-card" data-product-id="rf-300">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/96/600/400" alt="RF-300 专业级射频控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2">RF-300</h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            专业级RF控制器，传输距离100米，支持1对32控制，工业级防护，适合大型工程
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            Professional RF controller with 100m transmission distance, supports 1-to-32 control, industrial-grade protection, suitable for large projects
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥199.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=RF-300" 
+                                    class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页控制 -->
+            <div class="mt-12 flex justify-center items-center gap-2 flex-wrap">
+                <button id="prev-rf-page"
+                    class="px-4 py-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="上一页">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+
+                <div id="rf-pagination" class="flex gap-1">
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all filter-active">1</button>
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all">2</button>
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all">3</button>
+                </div>
+
+                <button id="next-rf-page"
+                    class="px-4 py-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all"
+                    aria-label="下一页">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+
+                <div class="ml-4 text-sm text-lightGlow/60">
+                    <span class="lang-zh">第</span>
+                    <span class="lang-en hidden">Page</span>
+                    <span id="current-rf-page" class="text-accentCyan mx-1">1</span>
+                    <span class="lang-zh">页，共</span>
+                    <span class="lang-en hidden">of</span>
+                    <span id="total-rf-pages" class="text-accentCyan mx-1">3</span>
+                    <span class="lang-zh">页</span>
+                    <span class="lang-en hidden">pages</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-20 bg-darkBlue/30 border-t border-neonBlue/20 relative z-10">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                            <i class="fa fa-microchip text-white text-lg"></i>
+                        </div>
+                        <h3
+                            class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                            LED<span class="text-accentCyan">CTRL</span>.PRO
+                        </h3>
+                    </div>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-zh">
+                        专业的LED智能控制系统解决方案提供商，致力于为客户提供高品质、高性能的智能控制产品。
+                    </p>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-en hidden">
+                        Professional provider of LED intelligent control system solutions, committed to providing customers with high-quality, high-performance intelligent control products.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">产品系列</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Product Series</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">WiFi系列</a></li>
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">WiFi Series</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">蓝牙系列</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Bluetooth Series</a></li>
+                        <li><a href="rf-series.html" class="text-accentCyan transition-colors lang-zh">RF系列</a></li>
+                        <li><a href="rf-series.html" class="text-accentCyan transition-colors lang-en hidden">RF Series</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">红外系列</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">IR Series</a></li>
+                        <li><a href="other-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">其他系列</a></li>
+                        <li><a href="other-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Other Series</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">支持与服务</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Support & Services</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">技术支持</a></li>
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Technical Support</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">下载中心</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Download Center</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">常见问题</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">FAQ</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">联系我们</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">联系我们</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Contact Us</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-map-marker mt-1 text-accentCyan"></i>
+                            <span class="text-lightGlow/60 lang-zh">深圳市宝安区石岩街道龙腾社区金台路2号一方智谷孵化园</span>
+                            <span class="text-lightGlow/60 lang-en hidden">No.2, Jintai Road, Longteng Community, Shiyan Street, Bao'an District, Shenzhen</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa fa-phone text-accentCyan"></i>
+                            <span class="text-lightGlow/60">+86 18816761182</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa fa-envelope text-accentCyan"></i>
+                            <span class="text-lightGlow/60">909323609@qq.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-neonBlue/10 text-center text-sm text-lightGlow/40">
+                <p class="lang-zh">© 2023 深圳市鑫昱智能电子科技有限公司 版权所有</p>
+                <p class="lang-en hidden">© 2023 LEDCTRL.PRO All Rights Reserved</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 产品比较面板 -->
+    <div id="compare-panel" class="fixed bottom-0 left-0 right-0 bg-darkBlue/95 backdrop-blur-md border-t border-neonBlue/30 p-4 transform translate-y-full transition-transform duration-300 z-50">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa fa-exchange text-accentCyan"></i>
+                    <h3 class="font-bold lang-zh">产品比较</h3>
+                    <h3 class="font-bold lang-en hidden">Product Comparison</h3>
+                    <span id="compare-count" class="px-2 py-1 bg-accentCyan/20 text-accentCyan rounded-full text-xs">0/3</span>
+                </div>
+                <div class="flex gap-3">
+                    <button id="clear-compare" class="px-4 py-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all text-sm lang-zh">
+                        清空
+                    </button>
+                    <button id="start-compare" class="px-4 py-2 rounded-lg bg-tech-gradient hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed lang-zh">
+                        开始比较
+                    </button>
+                    <button id="start-compare-en" class="px-4 py-2 rounded-lg bg-tech-gradient hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed lang-en hidden">
+                        Compare
+                    </button>
+                </div>
+            </div>
+            <div id="compare-items" class="mt-4 flex flex-wrap gap-2">
+                <!-- 比较项将动态添加到这里 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 语言切换功能
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                
+                // 隐藏所有语言元素
+                document.querySelectorAll('[class*="lang-"]').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                
+                // 显示选中语言元素
+                document.querySelectorAll(`.lang-${lang}`).forEach(el => {
+                    el.classList.remove('hidden');
+                });
+                
+                // 更新按钮样式
+                document.querySelectorAll('.lang-btn').forEach(b => {
+                    b.classList.remove('filter-active');
+                });
+                this.classList.add('filter-active');
+            });
+        });
+
+        // 粒子背景初始化（延迟加载）
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const particleContainer = document.getElementById('particle-container');
+                particleContainer.style.opacity = '1';
+                
+                // 简单的粒子效果
+                createParticles(50);
+            }, 500);
+        });
+
+        // 创建简单的粒子效果
+        function createParticles(count) {
+            const container = document.getElementById('particle-container');
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                
+                // 随机样式
+                const size = Math.random() * 3 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: rgba(0, 188, 212, 0.6);
+                    border-radius: 50%;
+                    top: ${posY}%;
+                    left: ${posX}%;
+                    animation: float ${duration}s ease-in-out ${delay}s infinite;
+                    opacity: ${Math.random() * 0.5 + 0.2};
+                `;
+                
+                container.appendChild(particle);
+            }
+            
+            // 添加浮动动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes float {
+                    0% { transform: translateY(0) translateX(0); }
+                    50% { transform: translateY(-20px) translateX(10px); }
+                    100% { transform: translateY(0) translateX(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // 产品比较功能实现
+        const compareProducts = {
+            maxItems: 3,
+            selected: [],
+            
+            init() {
+                // 为所有产品卡片添加比较按钮事件
+                document.querySelectorAll('.product-card').forEach(card => {
+                    const btn = card.querySelector('.compare-btn');
+                    if (btn) {
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.toggleProduct(card.dataset.productId);
+                        });
+                    }
+                });
+                
+                // 添加事件监听
+                document.getElementById('clear-compare').addEventListener('click', () => this.clearAll());
+                document.getElementById('start-compare').addEventListener('click', () => this.showComparison());
+                document.getElementById('start-compare-en').addEventListener('click', () => this.showComparison());
+            },
+            
+            toggleProduct(productId) {
+                const index = this.selected.indexOf(productId);
+                
+                if (index > -1) {
+                    // 移除产品
+                    this.selected.splice(index, 1);
+                    this.updateProductCard(productId, false);
+                } else {
+                    // 添加产品，检查是否已达上限
+                    if (this.selected.length >= this.maxItems) {
+                        alert(document.querySelector('.lang-zh').classList.contains('hidden') ? 
+                              `You can compare up to ${this.maxItems} products` : 
+                              `最多只能比较${this.maxItems}个产品`);
+                        return;
+                    }
+                    
+                    this.selected.push(productId);
+                    this.updateProductCard(productId, true);
+                }
+                
+                this.updateComparePanel();
+            },
+            
+            updateProductCard(productId, isSelected) {
+                const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                const btn = card.querySelector('.compare-btn');
+                
+                if (isSelected) {
+                    card.classList.add('border-accentCyan', 'border-glow-cyan');
+                    btn.innerHTML = '<i class="fa fa-check"></i><span class="lang-zh ml-1">已添加</span><span class="lang-en hidden ml-1">Added</span>';
+                } else {
+                    card.classList.remove('border-accentCyan', 'border-glow-cyan');
+                    btn.innerHTML = '<i class="fa fa-exchange"></i><span class="lang-zh ml-1">比较</span><span class="lang-en hidden ml-1">Compare</span>';
+                }
+            },
+            
+            updateComparePanel() {
+                const panel = document.getElementById('compare-panel');
+                const countEl = document.getElementById('compare-count');
+                const itemsEl = document.getElementById('compare-items');
+                const compareBtn = document.getElementById('start-compare');
+                const compareBtnEn = document.getElementById('start-compare-en');
+                
+                // 更新计数
+                countEl.textContent = `${this.selected.length}/${this.maxItems}`;
+                
+                // 更新比较项
+                itemsEl.innerHTML = '';
+                this.selected.forEach(productId => {
+                    const product = this.getProductData(productId);
+                    const item = document.createElement('div');
+                    item.className = 'bg-deepSpace/60 rounded-lg px-3 py-2 flex items-center gap-2';
+                    item.innerHTML = `
+                        <span class="text-sm truncate max-w-[120px]">${product.name}</span>
+                        <button class="remove-compare text-lightGlow/50 hover:text-neonPink" data-id="${productId}">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    `;
+                    itemsEl.appendChild(item);
+                });
+                
+                // 添加移除按钮事件
+                document.querySelectorAll('.remove-compare').forEach(btn => {
+                    btn.addEventListener('click', () => this.toggleProduct(btn.dataset.id));
+                });
+                
+                // 控制面板显示/隐藏
+                if (this.selected.length > 0) {
+                    panel.classList.remove('translate-y-full');
+                } else {
+                    panel.classList.add('translate-y-full');
+                }
+                
+                // 控制比较按钮状态
+                const isDisabled = this.selected.length < 2;
+                compareBtn.disabled = isDisabled;
+                compareBtnEn.disabled = isDisabled;
+            },
+            
+            clearAll() {
+                this.selected.forEach(productId => {
+                    this.updateProductCard(productId, false);
+                });
+                this.selected = [];
+                this.updateComparePanel();
+            },
+            
+            showComparison() {
+                if (this.selected.length < 2) return;
+                
+                // 跳转到比较页面，传递选中的产品ID
+                const url = `compare.html?products=${this.selected.join(',')}`;
+                window.location.href = url;
+            },
+            
+            getProductData(productId) {
+                // 产品数据
+                const products = {
+                    'rf-100': { name: 'RF-100 基础射频控制器' },
+                    'rf-200': { name: 'RF-200 增强型射频控制器' },
+                    'rf-300': { name: 'RF-300 专业级射频控制器' }
+                };
+                return products[productId] || { name: document.querySelector('.lang-zh').classList.contains('hidden') ? 'Unknown Product' : '未知产品' };
+            }
+        };
+
+        // 页面加载完成后初始化功能
+        document.addEventListener('DOMContentLoaded', () => {
+            compareProducts.init();
+            
+            // 分页功能
+            const prevBtn = document.getElementById('prev-rf-page');
+            const nextBtn = document.getElementById('next-rf-page');
+            const pages = document.querySelectorAll('#rf-pagination button');
+            const currentPageEl = document.getElementById('current-rf-page');
+            
+            prevBtn.addEventListener('click', () => {
+                const currentPage = parseInt(currentPageEl.textContent);
+                if (currentPage > 1) {
+                    currentPageEl.textContent = currentPage - 1;
+                    updatePaginationButtons();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                const currentPage = parseInt(currentPageEl.textContent);
+                const totalPages = parseInt(document.getElementById('total-rf-pages').textContent);
+                if (currentPage < totalPages) {
+                    currentPageEl.textContent = currentPage + 1;
+                    updatePaginationButtons();
+                }
+            });
+            
+            pages.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPageEl.textContent = btn.textContent;
+                    updatePaginationButtons();
+                });
+            });
+            
+            function updatePaginationButtons() {
+                const currentPage = parseInt(currentPageEl.textContent);
+                
+                pages.forEach(btn => {
+                    if (parseInt(btn.textContent) === currentPage) {
+                        btn.classList.add('filter-active');
+                    } else {
+                        btn.classList.remove('filter-active');
+                    }
+                });
+                
+                prevBtn.disabled = currentPage === 1;
+            }
+            
+            // 搜索功能
+            const searchInput = document.getElementById('rf-search');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const productCards = document.querySelectorAll('#rf-products .product-card');
+                
+                productCards.forEach(card => {
+                    const productName = card.querySelector('h4').textContent.toLowerCase();
+                    const productDesc = card.querySelector('p').textContent.toLowerCase();
+                    
+                    if (productName.includes(searchTerm) || productDesc.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>按键系列 - LEDCTRL.PRO</title>
+
+    <!-- 资源预加载和优化 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 使用精简版Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        neonPurple: '#9C27B0',
+                        neonPink: '#E91E63',
+                    },
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-cyan {
+                text-shadow: 0 0 15px rgba(0, 188, 212, 0.8), 0 0 30px rgba(0, 188, 212, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-cyan {
+                box-shadow: 0 0 12px rgba(0, 188, 212, 0.7), 0 0 24px rgba(0, 188, 212, 0.3);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-tech-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 50%, #00BCD4 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+            }
+            .product-card-hover {
+                transition: all 0.3s ease;
+            }
+            .product-card-hover:hover {
+                transform: translateY(-8px);
+            }
+            .filter-active {
+                background: rgba(0, 188, 212, 0.2);
+                border-color: rgba(0, 188, 212, 0.8);
+                color: #00BCD4;
+            }
+            .feature-card {
+                transition: all 0.3s ease;
+            }
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 188, 212, 0.1);
+            }
+            .skeleton {
+                background: linear-gradient(90deg, #0F2B5B 25%, #1a3b75 50%, #0F2B5B 75%);
+                background-size: 200% 100%;
+                animation: loading 1.5s infinite;
+            }
+            @keyframes loading {
+                0% { background-position: 200% 0; }
+                100% { background-position: -200% 0; }
+            }
+            @keyframes gradientShift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space">
+    <!-- 动态粒子背景 -->
+    <div id="particle-container"
+        class="fixed inset-0 pointer-events-none z-0 opacity-0 transition-opacity duration-1000"></div>
+
+    <!-- 顶部导航 -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300 shadow-lg shadow-neonBlue/5">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                        <i class="fa fa-microchip text-white text-xl"></i>
+                    </div>
+                    <h1
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                        LED<span class="text-accentCyan">CTRL</span>.PRO
+                    </h1>
+                </a>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ko hidden">제품
+                    센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </nav>
+
+            <div class="flex gap-2">
+                <button data-lang="zh"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10 filter-active">中文</button>
+                <button data-lang="en"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">English</button>
+                <button data-lang="ja"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">日本語</button>
+                <button data-lang="ko"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">한국어</button>
+
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10"
+                    aria-label="菜单">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu"
+            class="hidden md:hidden absolute top-full left-0 right-0 bg-deepSpace/95 backdrop-blur-md border-t border-neonBlue/20 px-6 py-4 transform transition-transform duration-300 origin-top">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ko hidden">제품 센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-zh">首页</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+        <span class="mx-2">/</span>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-zh">产品中心</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-en hidden">Products</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ja hidden">製品センター</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ko hidden">제품 센터</a>
+
+        <span class="mx-2">/</span>
+        <span class="text-accentCyan lang-zh">按键系列</span>
+        <span class="text-accentCyan lang-en hidden">Button Series</span>
+        <span class="text-accentCyan lang-ja hidden">ボタンシリーズ</span>
+        <span class="text-accentCyan lang-ko hidden">버튼 시리즈</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <!-- 系列标题区域 -->
+        <div class="max-w-6xl mx-auto mb-12">
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-24 h-24 md:w-32 md:h-32 bg-tech-gradient-animated flex items-center justify-center rounded-xl flex-shrink-0">
+                    <i class="fa fa-keyboard-o text-5xl text-white"></i>
+                </div>
+                <div>
+                    <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                        <span
+                            class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">产品系列</span>
+                        <span
+                            class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Product
+                            Series</span>
+                    </div>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow lang-zh">
+                        按键式控制器系列
+                    </h2>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow lang-en hidden">
+                        Button Controller Series
+                    </h2>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-zh">
+                        按键系列控制器提供直观的物理操作体验，适合各类场景下的快速灯光控制。多样化的按键布局设计，满足不同复杂度的控制需求，从简单的开关调节到多模式场景切换均可轻松实现。
+                    </p>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-en hidden">
+                        Our button series controllers provide intuitive physical operation experience, suitable for quick lighting control in various scenarios. Diversified button layout designs meet control needs of different complexities, from simple switch adjustment to multi-mode scene switching.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系列特点 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列特点</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Features</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-hand-pointer-o text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">触感反馈设计</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Tactile Feedback Design</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">优质硅胶按键，按压反馈清晰，操作确认感强，适合盲操作</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">High-quality silicone buttons with clear pressing feedback, strong operation confirmation, suitable for blind operation</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-sliders text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">一键场景切换</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">One-touch Scene Switching</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">预设多种灯光场景模式，单键直达，无需复杂操作</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Preset multiple lighting scene modes, one-key access without complicated operations</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-clock-o text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">长按快捷功能</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Long-press Shortcut Function</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">支持长按触发特殊功能，如渐亮渐暗、灯光全关等</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Supports long press to trigger special functions, such as fade in/out, all lights off, etc.</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-paint-brush text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">色轮调节系统</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Color Wheel Adjustment</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">配备实体色轮旋钮，直观调节颜色，精度可达1600万色</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Equipped with physical color wheel knob for intuitive color adjustment, up to 16 million colors</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-tint text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">防水防尘设计</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Waterproof and Dustproof</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">IP65级防护，适应浴室、厨房、户外等潮湿多尘环境</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">IP65 protection level, suitable for humid and dusty environments such as bathrooms, kitchens and outdoors</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-neonBlue/20 p-5">
+                    <div class="w-12 h-12 bg-neonBlue/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-plug text-2xl text-accentCyan"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">多样化安装方式</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Diversified Installation</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">支持明装、暗装、磁吸等多种安装方式，适应不同场景</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Supports surface mounting, recessed mounting, magnetic mounting and other installation methods</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 应用场景 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">应用场景</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Application Scenarios</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/seed/button1/600/400" alt="家庭灯光控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">家庭灯光控制</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Home Lighting Control</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">客厅、卧室等场景的便捷灯光操作，尤其适合老人儿童使用</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Convenient lighting operation for living room, bedroom and other scenes, especially suitable for the elderly and children</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/seed/button2/600/400" alt="商业场所" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">商业办公场所</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Commercial Office Spaces</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">会议室、展厅等需要快速切换氛围的商业环境</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Business environments such as conference rooms and exhibition halls that need to quickly switch atmosphere</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-neonBlue/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/seed/button3/600/400" alt="特殊环境" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">工业与特殊环境</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Industrial & Special Environments</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">工厂、实验室等需要可靠物理控制的特殊场景</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Special scenes such as factories and laboratories that require reliable physical control</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品列表 -->
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列产品</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Products</h3>
+            
+            <!-- 搜索和筛选 -->
+            <div
+                class="mb-8 bg-darkBlue/30 rounded-xl border border-neonBlue/20 p-5 shadow-lg shadow-neonBlue/5">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-lightGlow/50"></i>
+                        <input type="text" id="button-search" placeholder="搜索按键控制器型号..."
+                            class="w-full pl-10 pr-4 py-3 bg-deepSpace/60 border border-neonBlue/30 rounded-lg focus:outline-none focus:border-accentCyan transition-colors text-lightGlow"
+                            aria-label="搜索产品">
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-lightGlow/60 lang-zh">排序方式:</span>
+                        <span class="text-sm text-lightGlow/60 lang-en hidden">Sort by:</span>
+
+                        <select id="button-sort"
+                            class="bg-darkBlue/60 border border-neonBlue/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-accentCyan transition-colors">
+                            <option value="newest" class="lang-zh">最新发布</option>
+                            <option value="newest" class="lang-en hidden">Newest</option>
+                            <option value="popular" class="lang-zh">最受欢迎</option>
+                            <option value="popular" class="lang-en hidden">Most Popular</option>
+                            <option value="price-low" class="lang-zh">价格从低到高</option>
+                            <option value="price-low" class="lang-en hidden">Price: Low to High</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 产品网格 -->
+            <div id="button-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 产品卡片1 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/btn100/600/400" alt="KB-100 基础按键控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-neonBlue/80 text-white text-xs px-2 py-1 rounded lang-zh">
+                            热销
+                        </div>
+                        <div class="absolute top-3 right-3 bg-neonBlue/80 text-white text-xs px-2 py-1 rounded lang-en hidden">
+                            Hot
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            KB-100
+                            <span class="ml-2 text-xs bg-accentCyan/20 text-accentCyan px-2 py-0.5 rounded lang-zh">基础款</span>
+                            <span class="ml-2 text-xs bg-accentCyan/20 text-accentCyan px-2 py-0.5 rounded lang-en hidden">Basic</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            4键基础控制器，支持开关、亮度调节和3种预设模式切换
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            4-key basic controller, supports on/off, brightness adjustment and 3 preset modes
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥45.00</span>
+                            <a href="product-detail.html?model=KB-100" 
+                                class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                <span class="lang-zh">查看详情</span>
+                                <span class="lang-en hidden">Details</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片2 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/seed/btn200/600/400" alt="KB-200 高级按键控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-neonPink/80 text-white text-xs px-2 py-1 rounded lang-zh">
+                            新品
+                        </div>
+                        <div class="absolute top-3 right-3 bg-neonPink/80 text-white text-xs px-2 py-1 rounded lang-en hidden">
+                            New
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2">KB-200</h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            8键高级控制器，带色轮旋钮，支持RGB全彩调节和6种场景模式
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            8-key advanced controller with color wheel knob, supports RGB full color adjustment and 6 scene modes
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥79.00</span>
+                            <a href="product-detail.html?model=KB-200" 
+                                class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                <span class="lang-zh">查看详情</span>
+                                <span class="lang-en hidden">Details</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片3 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-neonBlue/20 overflow-hidden product-card-hover group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/seed/btn300/600/400" alt="KB-300 防水按键控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2">KB-300</h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            IP65防水等级，6键设计，适合浴室、厨房等潮湿环境使用
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            IP65 waterproof rating, 6-key design, suitable for humid environments such as bathrooms and kitchens
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-accentCyan font-mono">¥99.00</span>
+                            <a href="product-detail.html?model=KB-300" 
+                                class="px-3 py-1.5 rounded-lg border border-neonBlue/50 hover:border-accentCyan hover:bg-accentCyan/10 transition-all text-sm">
+                                <span class="lang-zh">查看详情</span>
+                                <span class="lang-en hidden">Details</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页控制 -->
+            <div class="mt-12 flex justify-center items-center gap-2 flex-wrap">
+                <button id="prev-button-page"
+                    class="px-4 py-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="上一页">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+
+                <div id="button-pagination" class="flex gap-1">
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all filter-active">1</button>
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all">2</button>
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all">3</button>
+                </div>
+
+                <button id="next-button-page"
+                    class="px-4 py-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all"
+                    aria-label="下一页">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+
+                <div class="ml-4 text-sm text-lightGlow/60">
+                    <span class="lang-zh">第</span>
+                    <span class="lang-en hidden">Page</span>
+                    <span id="current-button-page" class="text-accentCyan mx-1">1</span>
+                    <span class="lang-zh">页，共</span>
+                    <span class="lang-en hidden">of</span>
+                    <span id="total-button-pages" class="text-accentCyan mx-1">3</span>
+                    <span class="lang-zh">页</span>
+                    <span class="lang-en hidden">pages</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-20 bg-darkBlue/30 border-t border-neonBlue/20 relative z-10">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                            <i class="fa fa-microchip text-white text-lg"></i>
+                        </div>
+                        <h3
+                            class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                            LED<span class="text-accentCyan">CTRL</span>.PRO
+                        </h3>
+                    </div>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-zh">
+                        专业的LED智能控制系统解决方案提供商，致力于为客户提供高品质、高性能的智能控制产品。
+                    </p>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-en hidden">
+                        Professional provider of LED intelligent control system solutions, committed to providing customers with high-quality, high-performance intelligent control products.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full border border-neonBlue/30 flex items-center justify-center hover:border-accentCyan hover:bg-accentCyan/10 transition-all">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">产品系列</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Product Series</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">WiFi系列</a></li>
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">WiFi Series</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">蓝牙系列</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Bluetooth Series</a></li>
+                        <li><a href="rf-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">RF系列</a></li>
+                        <li><a href="rf-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">RF Series</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">红外系列</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">IR Series</a></li>
+                        <li><a href="button-series.html" class="text-accentCyan transition-colors lang-zh">按键系列</a></li>
+                        <li><a href="button-series.html" class="text-accentCyan transition-colors lang-en hidden">Button Series</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">支持与服务</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Support & Services</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">技术支持</a></li>
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Technical Support</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">下载中心</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Download Center</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">常见问题</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">FAQ</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-zh">联系我们</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-accentCyan transition-colors lang-en hidden">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">联系我们</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Contact Us</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-map-marker mt-1 text-accentCyan"></i>
+                            <span class="text-lightGlow/60 lang-zh">深圳市宝安区石岩街道龙腾社区金台路2号一方智谷孵化园</span>
+                            <span class="text-lightGlow/60 lang-en hidden">No.2, Jintai Road, Longteng Community, Shiyan Street, Bao'an District, Shenzhen</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa fa-phone text-accentCyan"></i>
+                            <span class="text-lightGlow/60">+86 18816761182</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa fa-envelope text-accentCyan"></i>
+                            <span class="text-lightGlow/60">909323609@qq.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-neonBlue/10 text-center text-sm text-lightGlow/40">
+                <p lang-zh>© 2023 深圳市鑫昱智能电子科技有限公司 版权所有</p>
+                <p class="lang-en hidden">POWERED BY INNOVATION · PRECISION · TECHNOLOGY</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 语言切换功能
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                
+                // 隐藏所有语言元素
+                document.querySelectorAll('[class*="lang-"]').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                
+                // 显示选中语言元素
+                document.querySelectorAll(`.lang-${lang}`).forEach(el => {
+                    el.classList.remove('hidden');
+                });
+                
+                // 更新按钮样式
+                document.querySelectorAll('.lang-btn').forEach(b => {
+                    b.classList.remove('filter-active');
+                });
+                this.classList.add('filter-active');
+            });
+        });
+
+        // 粒子背景初始化（延迟加载）
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const particleContainer = document.getElementById('particle-container');
+                particleContainer.style.opacity = '1';
+                
+                // 粒子效果可以在这里添加
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

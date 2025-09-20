@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - LEDCTRL.PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        neonPurple: '#9C27B0',
+                        neonPink: '#E91E63',
+                    },
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-cyan {
+                text-shadow: 0 0 15px rgba(0, 188, 212, 0.8), 0 0 30px rgba(0, 188, 212, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-cyan {
+                box-shadow: 0 0 12px rgba(0, 188, 212, 0.7), 0 0 24px rgba(0, 188, 212, 0.3);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-tech-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 50%, #00BCD4 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+            }
+            .form-input {
+                @apply w-full px-4 py-3 bg-deepSpace/60 border border-neonBlue/30 rounded-lg focus:outline-none focus:border-accentCyan transition-colors text-lightGlow placeholder-lightGlow/50;
+            }
+            .form-label {
+                @apply block text-lightGlow/80 mb-2 font-medium;
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 导入科技感字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    </style>
+</head>
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space">
+    <!-- 顶部导航 -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                        <i class="fa fa-microchip text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                        LED<span class="text-accentCyan">CTRL</span>.PRO
+                    </h1>
+                </a>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-6 site-nav">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">产品中心</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Products</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Technical Support</a>
+                <a href="about-us.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About Us</a>
+                <a href="contact.html" class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-zh">联系我们</a>
+                <a href="contact.html" class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-en hidden">Contact</a>
+            </nav>
+            
+            <div class="flex gap-2">
+                <button class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        (function(){
+            try{
+                if (!document.querySelector('.site-nav')) return;
+                if (document.body.dataset.siteNavInit) return;
+                document.body.dataset.siteNavInit = '1';
+                const path = location.pathname.split('/').pop() || 'index.html';
+                document.querySelectorAll('.site-nav a').forEach(a=>{
+                    if (a.getAttribute('href') === path) a.classList.add('active','text-accentCyan');
+                });
+            }catch(e){}
+        })();
+    </script>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors">首页</a>
+        <span class="mx-2">/</span>
+        <span class="text-accentCyan">联系我们</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <!-- 页面标题 -->
+            <div class="text-center mb-12">
+                <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan">CONTACT US</span>
+                </div>
+                
+                <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-white text-glow mb-4">联系我们</h1>
+                
+                <p class="text-lightGlow/80 max-w-2xl mx-auto">
+                    我们随时为您提供专业的技术支持和产品咨询，请随时与我们联系
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+                <!-- 联系信息 -->
+                <div>
+                    <div class="bg-darkBlue/30 rounded-xl p-8 border border-neonBlue/20">
+                        <h2 class="text-2xl font-bold mb-6 text-accentCyan">联系信息</h2>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                    <i class="fa fa-map-marker text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold mb-1">公司地址</h3>
+                                    <p class="text-lightGlow/70">深圳市宝安区石岩街道龙腾社区金台路2号一方智谷孵化园</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                    <i class="fa fa-phone text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold mb-1">联系电话</h3>
+                                    <p class="text-lightGlow/70"><a href="tel:+8618816761182">+86 18816761182</a></p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                    <i class="fa fa-envelope text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold mb-1">电子邮箱</h3>
+                                    <p class="text-lightGlow/70">909323609@qq.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                    <i class="fa fa-clock-o text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold mb-1">工作时间</h3>
+                                    <p class="text-lightGlow/70">周一至周五: 9:00 - 18:00</p>
+                                    <p class="text-lightGlow/70">周六: 9:00 - 12:00</p>
+                                    <p class="text-lightGlow/70">周日: 休息</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-6 border-t border-neonBlue/20">
+                            <h3 class="font-bold mb-4 text-accentCyan">关注我们</h3>
+                            <div class="flex gap-4">
+                                <a href="#" class="w-10 h-10 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan hover:bg-tech-gradient/40 transition-colors">
+                                    <i class="fa fa-weixin"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan hover:bg-tech-gradient/40 transition-colors">
+                                    <i class="fa fa-weibo"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan hover:bg-tech-gradient/40 transition-colors">
+                                    <i class="fa fa-linkedin"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan hover:bg-tech-gradient/40 transition-colors">
+                                    <i class="fa fa-youtube"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 联系表单 -->
+                <div>
+                    <div class="bg-darkBlue/30 rounded-xl p-8 border border-neonBlue/20">
+                        <h2 class="text-2xl font-bold mb-6 text-accentCyan">发送消息</h2>
+                        
+                        <form id="contact-form" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="name" class="form-label">姓名 *</label>
+                                    <input type="text" id="name" name="name" required class="form-input" placeholder="请输入您的姓名">
+                                </div>
+                                <div>
+                                    <label for="company" class="form-label">公司名称</label>
+                                    <input type="text" id="company" name="company" class="form-input" placeholder="请输入公司名称">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="email" class="form-label">电子邮箱 *</label>
+                                    <input type="email" id="email" name="email" required class="form-input" placeholder="请输入电子邮箱">
+                                </div>
+                                <div>
+                                    <label for="phone" class="form-label">联系电话 *</label>
+                                    <input type="tel" id="phone" name="phone" required class="form-input" placeholder="请输入联系电话">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="subject" class="form-label">主题 *</label>
+                                <select id="subject" name="subject" required class="form-input">
+                                    <option value="">请选择咨询主题</option>
+                                    <option value="product">产品咨询</option>
+                                    <option value="technical">技术支持</option>
+                                    <option value="quotation">报价咨询</option>
+                                    <option value="cooperation">合作洽谈</option>
+                                    <option value="complaint">投诉建议</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="message" class="form-label">详细内容 *</label>
+                                <textarea id="message" name="message" rows="5" required class="form-input" placeholder="请详细描述您的需求或问题..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="flex items-start gap-3">
+                                    <input type="checkbox" required class="mt-1 w-4 h-4 text-accentCyan bg-deepSpace border-neonBlue/30 rounded focus:ring-accentCyan">
+                                    <span class="text-sm text-lightGlow/70">我同意<a href="#" class="text-accentCyan hover:underline ml-1">隐私政策</a>和<a href="#" class="text-accentCyan hover:underline ml-1">服务条款</a></span>
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="w-full px-6 py-3 bg-tech-gradient text-white font-bold rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                                <i class="fa fa-paper-plane"></i>
+                                发送消息
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 地图区域 -->
+            <div class="mb-16">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-8 h-px bg-neonBlue"></div>
+                    <h2 class="text-xl font-bold inline-block font-mono">我们的位置</h2>
+                    <div class="flex-1 h-px bg-neonBlue/20"></div>
+                </div>
+                
+                <div class="bg-darkBlue/30 rounded-xl border border-neonBlue/20 overflow-hidden">
+                    <div class="h-96 bg-tech-gradient/20 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fa fa-map-marker text-4xl text-accentCyan mb-4"></i>
+                            <p class="text-lightGlow/70">深圳市鑫昱智能电子科技有限公司</p>
+                            <p class="text-lightGlow/70 mt-2">地图加载中...</p>
+                            <button class="mt-4 px-4 py-2 bg-tech-gradient text-white rounded-lg text-sm hover:opacity-90 transition-opacity">
+                                查看大地图
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常见问题 -->
+            <div class="bg-tech-gradient-animated rounded-xl p-8 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <div class="h-full w-full bg-grid-tech"></div>
+                </div>
+                
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-bold mb-6 text-white">常见问题</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                            <h3 class="font-bold mb-3 text-accentCyan">技术支持响应时间？</h3>
+                            <p class="text-lightGlow/80">我们承诺在工作时间内2小时内响应，非工作时间24小时内响应。紧急问题可拨打服务热线。</p>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                            <h3 class="font-bold mb-3 text-accentCyan">是否提供上门服务？</h3>
+                            <p class="text-lightGlow/80">是的，我们为大型项目提供上门技术支持和安装指导服务，具体请咨询客户经理。</p>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                            <h3 class="font-bold mb-3 text-accentCyan">产品保修政策？</h3>
+                            <p class="text-lightGlow/80">所有产品享受12个月质保，部分产品提供24-36个月延长保修服务。</p>
+                        </div>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                            <h3 class="font-bold mb-3 text-accentCyan">如何获取报价？</h3>
+                            <p class="text-lightGlow/80">请通过联系表单提交您的需求，我们的销售团队会在1个工作日内为您提供详细报价。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-8">
+                        <a href="technical-support.html" class="inline-flex items-center text-accentCyan hover:text-neonBlue transition-colors font-medium">
+                            <span>查看更多常见问题</span>
+                            <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-20 py-8 px-6 border-t border-neonBlue/20 bg-deepSpace/80 backdrop-blur-md relative z-10">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <a href="index.html" class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                                <i class="fa fa-microchip text-white text-lg"></i>
+                            </div>
+                            <h2 class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                                LED<span class="text-accentCyan">CTRL</span>.PRO
+                            </h2>
+                        </a>
+                    </div>
+                    <p class="text-lightGlow/60 text-sm">
+                        专注于LED控制技术研发与应用，为全球客户提供高品质、高性能的智能控制解决方案。
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-accentCyan font-bold mb-6 font-mono">快速链接</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="about-us.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors text-sm">关于我们</a>
+                        <a href="products.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors text-sm">产品中心</a>
+                        <a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors text-sm">技术支持</a>
+                        <a href="contact.html" class="text-accentCyan transition-colors text-sm font-medium text-glow-cyan">联系我们</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-accentCyan font-bold mb-6 font-mono">联系信息</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5">
+                                <i class="fa fa-map-marker"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70">深圳市鑫昱智能电子科技有限公司</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+                                <i class="fa fa-phone"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70">+86 188 1676 1182</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+                                <i class="fa fa-envelope"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70">909323609@qq.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="h-px bg-neonBlue/10 my-8"></div>
+            
+            <div class="text-center">
+                <p class="text-lightGlow/50 text-sm">© 2023 深圳市鑫昱智能电子科技有限公司 版权所有</p>
+                <p class="text-neonBlue/60 text-xs mt-3 font-mono text-glow">POWERED BY INNOVATION · PRECISION · TECHNOLOGY</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 提示消息组件 -->
+    <div id="notification" class="fixed bottom-6 right-6 bg-darkBlue text-lightGlow px-5 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50 border border-neonBlue/30">
+        <div class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+            <i class="fa fa-check-circle"></i>
+        </div>
+        <span id="notification-text" class="font-mono text-sm">消息发送成功！</span>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 表单提交处理
+            const contactForm = document.getElementById('contact-form');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 简单的表单验证
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const phone = document.getElementById('phone').value;
+                const subject = document.getElementById('subject').value;
+                const message = document.getElementById('message').value;
+                
+                if (!name || !email || !phone || !subject || !message) {
+                    showNotification('请填写所有必填字段', false);
+                    return;
+                }
+                
+                if (!isValidEmail(email)) {
+                    showNotification('请输入有效的电子邮箱地址', false);
+                    return;
+                }
+                
+                if (!isValidPhone(phone)) {
+                    showNotification('请输入有效的电话号码', false);
+                    return;
+                }
+                
+                // 模拟表单提交
+                simulateFormSubmit();
+            });
+            
+            // 邮箱验证
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            // 手机号验证
+            function isValidPhone(phone) {
+                const phoneRegex = /^1[3-9]\d{9}$/;
+                return phoneRegex.test(phone);
+            }
+            
+            // 模拟表单提交
+            function simulateFormSubmit() {
+                // 显示加载状态
+                const submitBtn = contactForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 发送中...';
+                submitBtn.disabled = true;
+                
+                // 模拟网络请求
+                setTimeout(() => {
+                    // 恢复按钮状态
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // 显示成功消息
+                    showNotification('消息发送成功！我们将在24小时内回复您。');
+                    
+                    // 清空表单
+                    contactForm.reset();
+                }, 2000);
+            }
+            
+            // 显示通知消息
+            function showNotification(message, isSuccess = true) {
+                const notification = document.getElementById('notification');
+                const textElement = document.getElementById('notification-text');
+                const icon = notification.querySelector('i');
+                
+                // 设置消息内容
+                textElement.textContent = message;
+                
+                // 更改图标和样式
+                if (isSuccess) {
+                    icon.className = 'fa fa-check-circle';
+                    notification.classList.remove('border-red-500/30');
+                    notification.classList.add('border-neonBlue/30');
+                    icon.parentElement.classList.remove('bg-red-500/20');
+                    icon.parentElement.classList.add('bg-tech-gradient/20');
+                    icon.classList.remove('text-red-400');
+                    icon.classList.add('text-accentCyan');
+                } else {
+                    icon.className = 'fa fa-exclamation-circle';
+                    notification.classList.remove('border-neonBlue/30');
+                    notification.classList.add('border-red-500/30');
+                    icon.parentElement.classList.remove('bg-tech-gradient/20');
+                    icon.parentElement.classList.add('bg-red-500/20');
+                    icon.classList.remove('text-accentCyan');
+                    icon.classList.add('text-red-400');
+                }
+                
+                // 显示通知
+                notification.classList.remove('translate-y-20', 'opacity-0');
+                notification.classList.add('translate-y-0', 'opacity-100');
+                
+                // 3秒后隐藏通知
+                setTimeout(() => {
+                    notification.classList.remove('translate-y-0', 'opacity-100');
+                    notification.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - LEDCTRL.PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        neonPurple: '#9C27B0',
+                        neonPink: '#E91E63',
+                    },
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-cyan {
+                text-shadow: 0 0 15px rgba(0, 188, 212, 0.8), 0 0 30px rgba(0, 188, 212, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-cyan {
+                box-shadow: 0 0 12px rgba(0, 188, 212, 0.7), 0 0 24px rgba(0, 188, 212, 0.3);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-tech-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 50%, #00BCD4 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+                animation: gridShift 25s linear infinite;
+            }
+            .digital-pulse {
+                animation: digitalPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            .tech-flicker {
+                animation: techFlicker 3s infinite alternate;
+            }
+            .slide-in {
+                animation: slideIn 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+                opacity: 0;
+            }
+            .fade-in {
+                animation: fadeIn 0.8s ease forwards;
+            }
+            .scanline::before {
+                content: "";
+                position: absolute;
+                width: 100%;
+                height: 3px;
+                background: rgba(30, 136, 229, 0.1);
+                animation: scanline 6s linear infinite;
+            }
+            .hexagon {
+                clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            }
+            .timeline-line {
+                @apply absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-neonBlue via-accentCyan to-neonBlue/30 transform -translate-x-1/2;
+            }
+            .timeline-dot {
+                @apply absolute left-1/2 w-4 h-4 rounded-full bg-neonBlue border-2 border-deepSpace transform -translate-x-1/2;
+            }
+            .mobile-menu-open {
+                max-height: 500px;
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gridShift {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+        
+        @keyframes digitalPulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(30, 136, 229, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(30, 136, 229, 0.9); }
+        }
+        
+        @keyframes techFlicker {
+            0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
+            20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.7; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes scanline {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 导入科技感字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    </style>
+</head>
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space relative scanline">
+    <!-- 动态粒子背景 -->
+    <div id="particle-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- 顶部导航 -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center tech-flicker hexagon group-hover:scale-105 transition-transform">
+                    <i class="fa fa-microchip text-white text-xl"></i>
+                </div>
+                <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow group-hover:text-glow-cyan transition-all">
+                    LED<span class="text-accentCyan">CTRL</span>.PRO
+                </h1>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-6 site-nav">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-zh">首页</a>
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-en hidden">Home</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-zh">产品中心</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-en hidden">Products</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-zh">技术支持</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-en hidden">Technical Support</a>
+                <a href="about-us.html" class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-zh">关于我们</a>
+                <a href="about-us.html" class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-en hidden">About Us</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-zh">联系我们</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 lang-en hidden">Contact</a>
+            </nav>
+            
+            <div class="flex gap-2">
+                <button data-lang="zh" class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">中文</button>
+                <button data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">English</button>
+                <button data-lang="ja" class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">日本語</button>
+                <button data-lang="ko" class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">한국어</button>
+                
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden bg-deepSpace/95 backdrop-blur-md border-t border-neonBlue/20 px-6 py-4 max-h-0 overflow-hidden transition-all duration-500">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-zh">首页</a>
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Home</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-zh">产品中心</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Products</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-zh">技术支持</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Technical Support</a>
+                <a href="about-us.html" class="text-accentCyan font-medium py-2 lang-zh">关于我们</a>
+                <a href="about-us.html" class="text-accentCyan font-medium py-2 lang-en hidden">About Us</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-zh">联系我们</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Contact</a>
+                
+                <!-- 英语移动导航 -->
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Home</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Products</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-en hidden">Support</a>
+                <a href="#" class="text-accentCyan font-medium py-2 lang-en hidden">About Us</a>
+                
+                <!-- 日语移动导航 -->
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ja hidden">ホーム</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ja hidden">製品センター</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ja hidden">技術サポート</a>
+                <a href="#" class="text-accentCyan font-medium py-2 lang-ja hidden">会社概要</a>
+                
+                <!-- 韩语移动导航 -->
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ko hidden">홈</a>
+                <a href="products.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ko hidden">제품 센터</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors duration-300 py-2 lang-ko hidden">기술 지원</a>
+                <a href="#" class="text-accentCyan font-medium py-2 lang-ko hidden">회사 소개</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors duration-300 lang-zh">首页</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors duration-300 lang-en hidden">Home</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors duration-300 lang-ja hidden">ホーム</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors duration-300 lang-ko hidden">홈</a>
+        
+        <span class="mx-2">/</span>
+        
+        <span class="text-accentCyan lang-zh">关于我们</span>
+        <span class="text-accentCyan lang-en hidden">About Us</span>
+        <span class="text-accentCyan lang-ja hidden">会社概要</span>
+        <span class="text-accentCyan lang-ko hidden">회사 소개</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <!-- 页面标题 -->
+        <div class="max-w-6xl mx-auto mb-16 text-center slide-in" style="animation-delay: 0.1s;">
+            <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">我们的故事</span>
+                <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Our Story</span>
+                <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ja hidden">私たちの物語</span>
+                <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ko hidden">우리 이야기</span>
+            </div>
+            
+            <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-white text-glow lang-zh leading-tight">
+                关于 LEDCTRL.PRO
+            </h2>
+            <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-white text-glow lang-en hidden leading-tight">
+                About LEDCTRL.PRO
+            </h2>
+            <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-white text-glow lang-ja hidden leading-tight">
+                LEDCTRL.PROについて
+            </h2>
+            <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-white text-glow lang-ko hidden leading-tight">
+                LEDCTRL.PRO에 대해
+            </h2>
+            
+            <p class="mt-6 text-lightGlow/80 max-w-2xl mx-auto text-lg lang-zh">
+                我们是智能LED控制系统的领先开发商和制造商，致力于通过创新技术改变照明体验
+            </p>
+            <p class="mt-6 text-lightGlow/80 max-w-2xl mx-auto text-lg lang-en hidden">
+                We are a leading developer and manufacturer of intelligent LED control systems, dedicated to transforming lighting experiences through innovative technology
+            </p>
+            <p class="mt-6 text-lightGlow/80 max-w-2xl mx-auto text-lg lang-ja hidden">
+                私たちはインテリジェントLED制御システムのリーディング開発会社兼メーカーであり、革新的な技術を通じて照明体験を変革することに専念しています
+            </p>
+            <p class="mt-6 text-lightGlow/80 max-w-2xl mx-auto text-lg lang-ko hidden">
+                우리는 지능형 LED 제어 시스템의 선도적인 개발자이자 제조업체로, 혁신적인 기술을 통해 조명 경험을 변혁시키는 데 전념하고 있습니다
+            </p>
+        </div>
+        
+        <!-- 公司简介 -->
+        <section class="max-w-6xl mx-auto mb-20 slide-in" style="animation-delay: 0.3s;">
+            <div class="bg-deepSpace/60 backdrop-blur-md rounded-xl border border-neonBlue/20 overflow-hidden shadow-2xl transition-all duration-500 hover:border-neonBlue/40">
+                <div class="p-8 md:p-12">
+                    <div class="flex flex-col md:flex-row gap-10 items-center">
+                        <div class="md:w-1/2">
+                            <div class="relative">
+                                <div class="absolute -inset-4 bg-tech-gradient-animated rounded-xl blur-xl opacity-20"></div>
+                                <img src="qt.jpg" alt="公司办公环境" class="relative z-10 rounded-lg w-full h-auto border border-neonBlue/30 border-glow">
+                            </div>
+                        </div>
+                        
+                        <div class="md:w-1/2">
+                            <div class="flex items-center gap-2 mb-6">
+                                <div class="w-8 h-px bg-neonBlue"></div>
+                                <h3 class="text-xl font-bold inline-block font-mono">
+                                    <span class="lang-zh">公司简介</span>
+                                    <span class="lang-en hidden">Company Profile</span>
+                                    <span class="lang-ja hidden">会社概要</span>
+                                    <span class="lang-ko hidden">회사 소개</span>
+                                </h3>
+                                <div class="flex-1 h-px bg-neonBlue/20"></div>
+                            </div>
+                            
+                            <p class="text-lightGlow/80 mb-4 lang-zh">
+                                深圳市鑫昱智能电子科技有限公司成立于2010年，是一家专注于LED智能控制系统研发、生产和销售的高新技术企业。我们拥有一支由电子工程、软件设计和照明技术专家组成的专业团队，致力于为客户提供最先进的LED控制解决方案。
+                            </p>
+                            <p class="text-lightGlow/80 mb-4 lang-zh">
+                                多年来，我们始终坚持技术创新，已获得30多项专利和软件著作权，产品涵盖红外、RF、蓝牙和WiFi等多种控制方式，广泛应用于商业照明、智能家居、景观亮化等领域。
+                            </p>
+                            <p class="text-lightGlow/80 lang-zh">
+                                我们的产品已出口到全球50多个国家和地区，与众多知名企业建立了长期稳定的合作关系，赢得了客户的一致好评。
+                            </p>
+                            
+                            <p class="text-lightGlow/80 mb-4 lang-en hidden">
+                                Founded in 2010, Shenzhen Xinyu Intelligent Electronics Co., Ltd. is a high-tech enterprise specializing in R&D, production and sales of intelligent LED control systems. We have a professional team consisting of experts in electronic engineering, software design and lighting technology, dedicated to providing customers with the most advanced LED control solutions.
+                            </p>
+                            <p class="text-lightGlow/80 mb-4 lang-en hidden">
+                                Over the years, we have always adhered to technological innovation, and have obtained more than 30 patents and software copyrights. Our products cover various control methods such as infrared, RF, Bluetooth and WiFi, which are widely used in commercial lighting, smart home, landscape lighting and other fields.
+                            </p>
+                            <p class="text-lightGlow/80 lang-en hidden">
+                                Our products have been exported to more than 50 countries and regions around the world, establishing long-term and stable cooperative relations with many well-known enterprises and winning consistent praise from customers.
+                            </p>
+                            
+                            <!-- 日语和韩语内容省略 -->
+                            
+                            <div class="mt-8 flex flex-wrap gap-4">
+                                <div class="flex items-center gap-2 px-4 py-2 bg-darkBlue/40 backdrop-blur-sm rounded-lg border border-neonBlue/20">
+                                    <i class="fa fa-certificate text-accentCyan"></i>
+                                    <span class="text-sm lang-zh">高新技术企业</span>
+                                    <span class="text-sm lang-en hidden">High-tech Enterprise</span>
+                                    <span class="text-sm lang-ja hidden">ハイテク企業</span>
+                                    <span class="text-sm lang-ko hidden">고기술 기업</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-4 py-2 bg-darkBlue/40 backdrop-blur-sm rounded-lg border border-neonBlue/20">
+                                    <i class="fa fa-shield text-accentCyan"></i>
+                                    <span class="text-sm lang-zh">ISO9001认证</span>
+                                    <span class="text-sm lang-en hidden">ISO9001 Certified</span>
+                                    <span class="text-sm lang-ja hidden">ISO9001認証</span>
+                                    <span class="text-sm lang-ko hidden">ISO9001 인증</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-4 py-2 bg-darkBlue/40 backdrop-blur-sm rounded-lg border border-neonBlue/20">
+                                    <i class="fa fa-globe text-accentCyan"></i>
+                                    <span class="text-sm lang-zh">全球服务网络</span>
+                                    <span class="text-sm lang-en hidden">Global Service Network</span>
+                                    <span class="text-sm lang-ja hidden">グローバルサービスネットワーク</span>
+                                    <span class="text-sm lang-ko hidden">글로벌 서비스 네트워크</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 发展历程 -->
+        <section class="max-w-6xl mx-auto mb-20 slide-in" style="animation-delay: 0.5s;">
+            <div class="text-center mb-12">
+                <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">成长足迹</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Milestones</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ja hidden">成長の足跡</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ko hidden">성장 발자취</span>
+                </div>
+                
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-zh">公司发展历程</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-en hidden">Company Development History</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ja hidden">会社発展の歴史</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ko hidden">회사 발전 역사</h3>
+                
+                <p class="text-lightGlow/60 max-w-2xl mx-auto lang-zh">
+                    从创立之初到成为行业领先者，每一步都凝聚着我们对技术创新的不懈追求
+                </p>
+                <p class="text-lightGlow/60 max-w-2xl mx-auto lang-en hidden">
+                    From our founding to becoming an industry leader, every step embodies our unremitting pursuit of technological innovation
+                </p>
+                <!-- 日语和韩语内容省略 -->
+            </div>
+            
+            <div class="relative">
+                <!-- 时间线中线 -->
+                <div class="timeline-line"></div>
+                
+                <!-- 2010年 -->
+                <div class="relative mb-16">
+                    <div class="timeline-dot" style="top: 30px;"></div>
+                    
+                    <div class="md:w-5/12 md:pr-12 md:text-right">
+                        <div class="bg-darkBlue/40 backdrop-blur-sm rounded-lg p-6 border border-neonBlue/20 hover:border-neonBlue/40 transition-all transform hover:-translate-y-1 duration-300">
+                            <span class="inline-block px-3 py-1 bg-tech-gradient text-white text-xs rounded-full mb-3 font-mono">2010</span>
+                            <h4 class="text-xl font-bold mb-2 lang-zh">公司成立</h4>
+                            <h4 class="text-xl font-bold mb-2 lang-en hidden">Company Founded</h4>
+                            <p class="text-lightGlow/70 text-sm lang-zh">
+                                深圳市鑫昱智能电子科技有限公司正式成立，专注于LED控制器研发
+                            </p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">
+                                Shenzhen Xinyu Intelligent Electronics was officially founded, focusing on LED controller R&D
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:block absolute top-0 right-0 md:w-5/12 md:pl-12">
+                        <img src="https://picsum.photos/seed/company2010/600/400" alt="2010年公司成立" class="rounded-lg w-full h-auto border border-neonBlue/20">
+                    </div>
+                </div>
+                
+                <!-- 2015年 -->
+                <div class="relative mb-16">
+                    <div class="timeline-dot" style="top: 30px;"></div>
+                    
+                    <div class="hidden md:block absolute top-0 left-0 md:w-5/12 md:pr-12">
+                        <img src="https://picsum.photos/seed/company2015/600/400" alt="2015年扩大生产" class="rounded-lg w-full h-auto border border-neonBlue/20">
+                    </div>
+                    
+                    <div class="md:w-5/12 md:ml-auto md:pl-12">
+                        <div class="bg-darkBlue/40 backdrop-blur-sm rounded-lg p-6 border border-neonBlue/20 hover:border-neonBlue/40 transition-all transform hover:-translate-y-1 duration-300">
+                            <span class="inline-block px-3 py-1 bg-tech-gradient text-white text-xs rounded-full mb-3 font-mono">2015</span>
+                            <h4 class="text-xl font-bold mb-2 lang-zh">扩大生产规模</h4>
+                            <h4 class="text-xl font-bold mb-2 lang-en hidden">Expanded Production Scale</h4>
+                            <p class="text-lightGlow/70 text-sm lang-zh">
+                                建成现代化生产基地，年产能提升至100万台，产品开始出口海外市场
+                            </p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">
+                                Completed a modern production base with annual capacity increased to 1 million units, products began to export to overseas markets
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2018年 -->
+                <div class="relative mb-16">
+                    <div class="timeline-dot" style="top: 30px;"></div>
+                    
+                    <div class="md:w-5/12 md:pr-12 md:text-right">
+                        <div class="bg-darkBlue/40 backdrop-blur-sm rounded-lg p-6 border border-neonBlue/20 hover:border-neonBlue/40 transition-all transform hover:-translate-y-1 duration-300">
+                            <span class="inline-block px-3 py-1 bg-tech-gradient text-white text-xs rounded-full mb-3 font-mono">2018</span>
+                            <h4 class="text-xl font-bold mb-2 lang-zh">智能产品线发布</h4>
+                            <h4 class="text-xl font-bold mb-2 lang-en hidden">Smart Product Line Launch</h4>
+                            <p class="text-lightGlow/70 text-sm lang-zh">
+                                推出WiFi和蓝牙智能控制器系列，进入智能家居领域
+                            </p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">
+                                Launched WiFi and Bluetooth smart controller series, entering the smart home field
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:block absolute top-0 right-0 md:w-5/12 md:pl-12">
+                        <img src="https://picsum.photos/seed/company2018/600/400" alt="2018年智能产品线" class="rounded-lg w-full h-auto border border-neonBlue/20">
+                    </div>
+                </div>
+                
+                <!-- 2022年 -->
+                <div class="relative">
+                    <div class="timeline-dot" style="top: 30px;"></div>
+                    
+                    <div class="hidden md:block absolute top-0 left-0 md:w-5/12 md:pr-12">
+                        <img src="https://picsum.photos/seed/company2022/600/400" alt="2022年全球布局" class="rounded-lg w-full h-auto border border-neonBlue/20">
+                    </div>
+                    
+                    <div class="md:w-5/12 md:ml-auto md:pl-12">
+                        <div class="bg-darkBlue/40 backdrop-blur-sm rounded-lg p-6 border border-neonBlue/20 hover:border-neonBlue/40 transition-all transform hover:-translate-y-1 duration-300">
+                            <span class="inline-block px-3 py-1 bg-tech-gradient text-white text-xs rounded-full mb-3 font-mono">2022</span>
+                            <h4 class="text-xl font-bold mb-2 lang-zh">全球战略布局</h4>
+                            <h4 class="text-xl font-bold mb-2 lang-en hidden">Global Strategic Layout</h4>
+                            <p class="text-lightGlow/70 text-sm lang-zh">
+                                在欧洲、北美设立分支机构，产品覆盖50多个国家和地区，年销售额突破亿元
+                            </p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">
+                                Established branches in Europe and North America, products covering more than 50 countries and regions, annual sales exceeding 100 million yuan
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 核心团队 -->
+        <section class="max-w-6xl mx-auto mb-20 slide-in" style="animation-delay: 0.7s;">
+            <div class="text-center mb-12">
+                <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">智慧团队</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Talented Team</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ja hidden">知恵のチーム</span>
+                    <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ko hidden">지혜로운 팀</span>
+                </div>
+                
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-zh">核心研发团队</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-en hidden">Core R&D Team</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ja hidden">コア研究開発チーム</h3>
+                <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ko hidden">핵심 연구 개발 팀</h3>
+                
+                <p class="text-lightGlow/60 max-w-2xl mx-auto lang-zh">
+                    我们拥有一支经验丰富、创新能力强的研发团队，专注于LED控制技术的前沿探索
+                </p>
+                <p class="text-lightGlow/60 max-w-2xl mx-auto lang-en hidden">
+                    We have an experienced R&D team with strong innovation capabilities, focusing on cutting-edge exploration of LED control technology
+                </p>
+                <!-- 日语和韩语内容省略 -->
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 团队成员1 -->
+                <div class="bg-darkBlue/40 backdrop-blur-sm rounded-xl border border-neonBlue/20 overflow-hidden group hover:border-neonBlue/40 transition-all duration-300 hover:-translate-y-2">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/teammember1/400/500" alt="肖跃武 - 首席技术官" class="w-full h-64 object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepSpace to-transparent opacity-70"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <h4 class="text-xl font-bold text-white lang-zh">肖跃武</h4>
+                            <h4 class="text-xl font-bold text-white lang-en hidden">Xiao Yuewu</h4>
+                            <p class="text-accentCyan text-sm font-mono lang-zh">首席技术官</p>
+                            <p class="text-accentCyan text-sm font-mono lang-en hidden">CTO</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-zh">
+                            拥有20年LED控制技术研发经验，曾主导多项国家级科研项目，行业公认的技术权威
+                        </p>
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-en hidden">
+                            With 20 years of experience in LED control technology R&D, he has led many national-level scientific research projects and is a recognized technical authority in the industry
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 团队成员2 -->
+                <div class="bg-darkBlue/40 backdrop-blur-sm rounded-xl border border-neonBlue/20 overflow-hidden group hover:border-neonBlue/40 transition-all duration-300 hover:-translate-y-2">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/teammember2/400/500" alt="张明 - 硬件研发总监" class="w-full h-64 object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepSpace to-transparent opacity-70"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <h4 class="text-xl font-bold text-white lang-zh">范工</h4>
+                            <h4 class="text-xl font-bold text-white lang-en hidden">fan Miss</h4>
+                            <p class="text-accentCyan text-sm font-mono lang-zh">硬件研发总监</p>
+                            <p class="text-accentCyan text-sm font-mono lang-en hidden">Hardware R&D Director</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-zh">
+                            前华为高级工程师，在嵌入式系统和硬件设计领域拥有丰富经验，15项专利发明人
+                        </p>
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-en hidden">
+                            Former senior engineer at Huawei, with rich experience in embedded systems and hardware design, inventor of 15 patents
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 团队成员3 -->
+                <div class="bg-darkBlue/40 backdrop-blur-sm rounded-xl border border-neonBlue/20 overflow-hidden group hover:border-neonBlue/40 transition-all duration-300 hover:-translate-y-2">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/teammember3/400/500" alt="李娜 - 软件研发经理" class="w-full h-64 object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepSpace to-transparent opacity-70"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <h4 class="text-xl font-bold text-white lang-zh">吕工</h4>
+                            <h4 class="text-xl font-bold text-white lang-en hidden">Lv Miss</h4>
+                            <p class="text-accentCyan text-sm font-mono lang-zh">软件研发经理</p>
+                            <p class="text-accentCyan text-sm font-mono lang-en hidden">Software R&D Manager</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-zh">
+                            专注于智能控制算法研究，曾主导开发多款畅销智能控制APP，用户体验设计专家
+                        </p>
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-en hidden">
+                            Focused on intelligent control algorithm research, has led the development of several best-selling intelligent control APPs, expert in user experience design
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 团队成员4 -->
+                <div class="bg-darkBlue/40 backdrop-blur-sm rounded-xl border border-neonBlue/20 overflow-hidden group hover:border-neonBlue/40 transition-all duration-300 hover:-translate-y-2">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/teammember4/400/500" alt="王强 - 产品战略总监" class="w-full h-64 object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepSpace to-transparent opacity-70"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <h4 class="text-xl font-bold text-white lang-zh">梁黎明</h4>
+                            <h4 class="text-xl font-bold text-white lang-en hidden">liang li ming</h4>
+                            <p class="text-accentCyan text-sm font-mono lang-zh">产品战略总监</p>
+                            <p class="text-accentCyan text-sm font-mono lang-en hidden">Product Strategy Director</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-zh">
+                            拥有敏锐的市场洞察力，主导制定公司产品路线图，曾成功将多款产品推向国际市场
+                        </p>
+                        <p class="text-lightGlow/70 text-sm mb-4 lang-en hidden">
+                            With keen market insight, he leads the formulation of the company's product roadmap and has successfully launched many products into the international market
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-lightGlow/70 hover:text-accentCyan hover:bg-tech-gradient/30 transition-colors">
+                                <i class="fa fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 数据统计 -->
+        <section class="max-w-6xl mx-auto mb-20 slide-in" style="animation-delay: 0.9s;">
+            <div class="bg-deepSpace/60 backdrop-blur-md rounded-xl border border-neonBlue/20 overflow-hidden shadow-2xl transition-all duration-500 hover:border-neonBlue/40">
+                <div class="p-8 md:p-12">
+                    <div class="text-center mb-12">
+                        <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">成长数据</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Growth Data</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ja hidden">成長データ</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ko hidden">성장 데이터</span>
+                        </div>
+                        
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-zh">公司发展数据</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-en hidden">Company Development Data</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ja hidden">会社発展データ</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ko hidden">회사 발전 데이터</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                        <div class="p-6 bg-darkBlue/30 rounded-lg border border-neonBlue/10 hover:border-neonBlue/30 transition-all">
+                            <div class="text-4xl md:text-5xl font-bold text-accentCyan mb-2 font-mono digital-counter" id="counter-1">0</div>
+                            <p class="text-lightGlow/70 lang-zh">专利技术</p>
+                            <p class="text-lightGlow/70 lang-en hidden">Patented Technologies</p>
+                        </div>
+                        
+                        <div class="p-6 bg-darkBlue/30 rounded-lg border border-neonBlue/10 hover:border-neonBlue/30 transition-all">
+                            <div class="text-4xl md:text-5xl font-bold text-accentCyan mb-2 font-mono digital-counter" id="counter-2">0</div>
+                            <p class="text-lightGlow/70 lang-zh">合作客户</p>
+                            <p class="text-lightGlow/70 lang-en hidden">Cooperating Clients</p>
+                        </div>
+                        
+                        <div class="p-6 bg-darkBlue/30 rounded-lg border border-neonBlue/10 hover:border-neonBlue/30 transition-all">
+                            <div class="text-4xl md:text-5xl font-bold text-accentCyan mb-2 font-mono digital-counter" id="counter-3">0</div>
+                            <p class="text-lightGlow/70 lang-zh">覆盖国家</p>
+                            <p class="text-lightGlow/70 lang-en hidden">Countries Covered</p>
+                        </div>
+                        
+                        <div class="p-6 bg-darkBlue/30 rounded-lg border border-neonBlue/10 hover:border-neonBlue/30 transition-all">
+                            <div class="text-4xl md:text-5xl font-bold text-accentCyan mb-2 font-mono digital-counter" id="counter-4">0</div>
+                            <p class="text-lightGlow/70 lang-zh">年产能(万)</p>
+                            <p class="text-lightGlow/70 lang-en hidden">Annual Capacity (10k)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12">
+                        <div class="bg-darkBlue/30 rounded-lg border border-neonBlue/10 p-6">
+                            <h4 class="text-lg font-bold mb-6 lang-zh">近五年销售额增长趋势</h4>
+                            <h4 class="text-lg font-bold mb-6 lang-en hidden">Sales Growth Trend in Recent 5 Years</h4>
+                            <div class="h-64">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 使命愿景 -->
+        <section class="max-w-6xl mx-auto mb-20 slide-in" style="animation-delay: 1.1s;">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-deepSpace/60 backdrop-blur-md rounded-xl border border-neonBlue/20 overflow-hidden shadow-2xl transition-all duration-500 hover:border-neonBlue/40 p-8 md:p-10">
+                    <div class="w-16 h-16 rounded-lg bg-tech-gradient-animated flex items-center justify-center text-white text-2xl mb-6 tech-flicker hexagon">
+                        <i class="fa fa-bullseye"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl md:text-3xl font-bold font-mono mb-6 lang-zh">我们的使命</h3>
+                    <h3 class="text-2xl md:text-3xl font-bold font-mono mb-6 lang-en hidden">Our Mission</h3>
+                    
+                    <p class="text-lightGlow/80 mb-6 lang-zh">
+                        通过创新的LED控制技术，为全球用户创造更智能、更节能、更美好的照明体验，推动照明行业向数字化、智能化转型升级。
+                    </p>
+                    <p class="text-lightGlow/80 mb-6 lang-en hidden">
+                        Through innovative LED control technology, we create smarter, more energy-efficient, and better lighting experiences for global users, promoting the digital and intelligent transformation and upgrading of the lighting industry.
+                    </p>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">以技术创新为核心驱动力，持续提升产品性能和用户体验</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Take technological innovation as the core driving force to continuously improve product performance and user experience</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">坚持绿色环保理念，开发节能高效的照明控制解决方案</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Adhere to the concept of green environmental protection and develop energy-saving and efficient lighting control solutions</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">构建开放合作的生态系统，与合作伙伴共同创造价值</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Build an open and cooperative ecosystem to create value together with partners</p>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-deepSpace/60 backdrop-blur-md rounded-xl border border-neonBlue/20 overflow-hidden shadow-2xl transition-all duration-500 hover:border-neonBlue/40 p-8 md:p-10">
+                    <div class="w-16 h-16 rounded-lg bg-tech-gradient-animated flex items-center justify-center text-white text-2xl mb-6 tech-flicker hexagon">
+                        <i class="fa fa-rocket"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl md:text-3xl font-bold font-mono mb-6 lang-zh">我们的愿景</h3>
+                    <h3 class="text-2xl md:text-3xl font-bold font-mono mb-6 lang-en hidden">Our Vision</h3>
+                    
+                    <p class="text-lightGlow/80 mb-6 lang-zh">
+                        成为全球领先的智能照明控制解决方案提供商，让智能照明技术走进每一个家庭和商业空间，为世界带来更智能、更舒适的光环境。
+                    </p>
+                    <p class="text-lightGlow/80 mb-6 lang-en hidden">
+                        To become the world's leading provider of intelligent lighting control solutions, bringing intelligent lighting technology into every home and commercial space, and creating a smarter and more comfortable light environment for the world.
+                    </p>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">打造全球知名的LED控制品牌，树立行业标杆</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Build a world-renowned LED control brand and set an industry benchmark</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">引领行业技术发展方向，推动行业标准制定</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Lead the direction of industry technology development and promote the formulation of industry standards</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5 flex-shrink-0">
+                                <i class="fa fa-check text-xs"></i>
+                            </div>
+                            <p class="text-lightGlow/70 text-sm lang-zh">实现企业与社会的可持续发展，贡献更多社会价值</p>
+                            <p class="text-lightGlow/70 text-sm lang-en hidden">Achieve sustainable development of enterprises and society, and contribute more social value</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 联系我们 -->
+        <section class="max-w-6xl mx-auto slide-in" style="animation-delay: 1.3s;">
+            <div class="bg-deepSpace/60 backdrop-blur-md rounded-xl border border-neonBlue/20 overflow-hidden shadow-2xl transition-all duration-500 hover:border-neonBlue/40">
+                <div class="p-8 md:p-12">
+                    <div class="text-center mb-12">
+                        <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-neonBlue/30 mb-4">
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-zh">加入我们</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-en hidden">Join Us</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ja hidden">私たちに参加</span>
+                            <span class="text-xs uppercase tracking-wider text-accentCyan font-mono text-glow-cyan lang-ko hidden">우리와 함께</span>
+                        </div>
+                        
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-zh">联系我们</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-en hidden">Contact Us</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ja hidden">お問い合わせ</h3>
+                        <h3 class="text-2xl md:text-3xl font-bold font-mono mb-4 lang-ko hidden">문의하기</h3>
+                        
+                        <p class="text-lightGlow/60 max-w-2xl mx-auto lang-zh">
+                            无论您是想了解更多产品信息、寻求合作机会，还是加入我们的团队，都欢迎与我们联系
+                        </p>
+                        <p class="text-lightGlow/60 max-w-2xl mx-auto lang-en hidden">
+                            Whether you want to learn more about our products, seek cooperation opportunities, or join our team, please feel free to contact us
+                        </p>
+                        <!-- 日语和韩语内容省略 -->
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div>
+                            <form class="space-y-5">
+                                <div>
+                                    <label for="name" class="block text-sm text-lightGlow/70 mb-1 lang-zh">姓名</label>
+                                    <label for="name" class="block text-sm text-lightGlow/70 mb-1 lang-en hidden">Name</label>
+                                    <input type="text" id="name" class="w-full bg-darkBlue/30 border border-neonBlue/20 rounded-lg px-4 py-3 text-lightGlow focus:outline-none focus:border-accentCyan focus:border-glow-cyan transition-all" placeholder="请输入您的姓名">
+                                </div>
+                                
+                                <div>
+                                    <label for="email" class="block text-sm text-lightGlow/70 mb-1 lang-zh">邮箱</label>
+                                    <label for="email" class="block text-sm text-lightGlow/70 mb-1 lang-en hidden">Email</label>
+                                    <input type="email" id="email" class="w-full bg-darkBlue/30 border border-neonBlue/20 rounded-lg px-4 py-3 text-lightGlow focus:outline-none focus:border-accentCyan focus:border-glow-cyan transition-all" placeholder="请输入您的邮箱">
+                                </div>
+                                
+                                <div>
+                                    <label for="subject" class="block text-sm text-lightGlow/70 mb-1 lang-zh">主题</label>
+                                    <label for="subject" class="block text-sm text-lightGlow/70 mb-1 lang-en hidden">Subject</label>
+                                    <select id="subject" class="w-full bg-darkBlue/30 border border-neonBlue/20 rounded-lg px-4 py-3 text-lightGlow focus:outline-none focus:border-accentCyan focus:border-glow-cyan transition-all">
+                                        <option value="" class="bg-deepSpace lang-zh">请选择咨询主题</option>
+                                        <option value="" class="bg-deepSpace lang-en hidden">Please select a subject</option>
+                                        <option value="product" class="bg-deepSpace lang-zh">产品咨询</option>
+                                        <option value="product" class="bg-deepSpace lang-en hidden">Product Inquiry</option>
+                                        <option value="cooperation" class="bg-deepSpace lang-zh">商务合作</option>
+                                        <option value="cooperation" class="bg-deepSpace lang-en hidden">Business Cooperation</option>
+                                        <option value="career" class="bg-deepSpace lang-zh">人才招聘</option>
+                                        <option value="career" class="bg-deepSpace lang-en hidden">Careers</option>
+                                        <option value="other" class="bg-deepSpace lang-zh">其他问题</option>
+                                        <option value="other" class="bg-deepSpace lang-en hidden">Other Issues</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label for="message" class="block text-sm text-lightGlow/70 mb-1 lang-zh">留言内容</label>
+                                    <label for="message" class="block text-sm text-lightGlow/70 mb-1 lang-en hidden">Message</label>
+                                    <textarea id="message" rows="4" class="w-full bg-darkBlue/30 border border-neonBlue/20 rounded-lg px-4 py-3 text-lightGlow focus:outline-none focus:border-accentCyan focus:border-glow-cyan transition-all" placeholder="请输入您的留言内容"></textarea>
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-tech-gradient-animated text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity border border-neonBlue/30 border-glow flex items-center justify-center gap-2">
+                                    <span lang-zh>发送留言</span>
+                                    <span lang-en hidden>Send Message</span>
+                                    <i class="fa fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div>
+                            <div class="h-full flex flex-col justify-between">
+                                <div>
+                                    <div class="space-y-6">
+                                        <div class="flex items-start gap-4">
+                                            <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                                <i class="fa fa-map-marker"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold mb-1 lang-zh">公司地址</h4>
+                                                <h4 class="font-bold mb-1 lang-en hidden">Company Address</h4>
+                                                <p class="text-lightGlow/70 text-sm lang-zh">深圳市宝安区石岩街道龙腾社区金台路2号一方智谷孵化园</p>
+                                                <p class="text-lightGlow/70 text-sm lang-en hidden">Yifang Zhigu Incubation Park, Jintai Road No.2, Longteng Community, Shiyan Street, Bao'an District, Shenzhen</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-start gap-4">
+                                            <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                                <i class="fa fa-phone"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold mb-1 lang-zh">联系电话</h4>
+                                                <h4 class="font-bold mb-1 lang-en hidden">Phone Number</h4>
+                                                <p class="text-lightGlow/70 text-sm"><a href="tel:+8618816761182">+86 18816761182</a></p>
+                                                <p class="text-lightGlow/70 text-sm mt-1 lang-zh">工作时间: 周一至周五 9:00-18:00</p>
+                                                <p class="text-lightGlow/70 text-sm mt-1 lang-en hidden">Working hours: Monday-Friday 9:00-18:00</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-start gap-4">
+                                            <div class="w-12 h-12 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan flex-shrink-0">
+                                                <i class="fa fa-envelope"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold mb-1 lang-zh">电子邮箱</h4>
+                                                <h4 class="font-bold mb-1 lang-en hidden">Email Address</h4>
+                                                <p class="text-lightGlow/70 text-sm">909323609@qq.com</p>
+                                                <p class="text-lightGlow/70 text-sm mt-1"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-8">
+                                        <h4 class="font-bold mb-4 lang-zh">关注我们</h4>
+                                        <h4 class="font-bold mb-4 lang-en hidden">Follow Us</h4>
+                                        <div class="flex gap-4">
+                                            <a href="#" class="w-12 h-12 rounded-full bg-darkBlue/30 border border-neonBlue/20 flex items-center justify-center text-lightGlow hover:text-accentCyan hover:border-accentCyan transition-all">
+                                                <i class="fa fa-weixin"></i>
+                                            </a>
+                                            <a href="#" class="w-12 h-12 rounded-full bg-darkBlue/30 border border-neonBlue/20 flex items-center justify-center text-lightGlow hover:text-accentCyan hover:border-accentCyan transition-all">
+                                                <i class="fa fa-weibo"></i>
+                                            </a>
+                                            <a href="#" class="w-12 h-12 rounded-full bg-darkBlue/30 border border-neonBlue/20 flex items-center justify-center text-lightGlow hover:text-accentCyan hover:border-accentCyan transition-all">
+                                                <i class="fa fa-linkedin"></i>
+                                            </a>
+                                            <a href="#" class="w-12 h-12 rounded-full bg-darkBlue/30 border border-neonBlue/20 flex items-center justify-center text-lightGlow hover:text-accentCyan hover:border-accentCyan transition-all">
+                                                <i class="fa fa-youtube-play"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-8 md:mt-0">
+                                    <div class="rounded-lg overflow-hidden border border-neonBlue/20 h-64">
+                                        <!-- 这里可以放置地图 -->
+                                        <img src="https://picsum.photos/seed/companymap/800/400" alt="公司位置地图" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-20 py-8 px-6 border-t border-neonBlue/20 bg-deepSpace/80 backdrop-blur-md relative z-10">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <a href="index.html" class="flex items-center gap-3 mb-6 group">
+                        <div class="w-10 h-10 rounded-lg bg-tech-gradient-animated flex items-center justify-center tech-flicker hexagon group-hover:scale-105 transition-transform">
+                            <i class="fa fa-microchip text-white text-lg"></i>
+                        </div>
+                        <h2 class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow group-hover:text-glow-cyan transition-all">
+                            LED<span class="text-accentCyan">CTRL</span>.PRO
+                        </h2>
+                    </a>
+                    <p class="text-lightGlow/60 text-sm lang-zh">
+                        专注于LED控制技术研发与应用，为全球客户提供高品质、高性能的智能控制解决方案。
+                    </p>
+                    <p class="text-lightGlow/60 text-sm lang-en hidden">
+                        Specializing in LED control technology R&D and applications, providing high-quality, high-performance intelligent control solutions for global customers.
+                    </p>
+                    <!-- 日语和韩语内容省略 -->
+                </div>
+                
+                <div>
+                    <h3 class="text-accentCyan font-bold mb-6 font-mono">
+                        <span class="lang-zh">快速链接</span>
+                        <span class="lang-en hidden">Quick Links</span>
+                        <span class="lang-ja hidden">クイックリンク</span>
+                        <span class="lang-ko hidden">빠른 링크</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="index.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-zh hover:text-glow-cyan">首页</a>
+                        <a href="index.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-en hidden hover:text-glow-cyan">Home</a>
+                        
+                        <a href="products.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-zh hover:text-glow-cyan">产品中心</a>
+                        <a href="products.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-en hidden hover:text-glow-cyan">Products</a>
+                        
+                        <a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-zh hover:text-glow-cyan">技术支持</a>
+                        <a href="technical-support.html" class="text-lightGlow/60 hover:text-accentCyan transition-colors duration-300 text-sm lang-en hidden hover:text-glow-cyan">Technical Support</a>
+                        
+                        <a href="#" class="text-accentCyan text-sm font-medium text-glow-cyan lang-zh">关于我们</a>
+                        <a href="#" class="text-accentCyan text-sm font-medium text-glow-cyan lang-en hidden">About Us</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-accentCyan font-bold mb-6 font-mono">
+                        <span class="lang-zh">联系信息</span>
+                        <span class="lang-en hidden">Contact Info</span>
+                        <span class="lang-ja hidden">お問い合わせ情報</span>
+                        <span class="lang-ko hidden">연락 정보</span>
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan mt-0.5">
+                                <i class="fa fa-map-marker"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70 lang-zh">深圳市宝安区石岩街道龙腾社区金台路2号一方智谷孵化园</p>
+                            <p class="text-sm text-lightGlow/70 lang-en hidden">Shenzhen Xinyu Intelligent Electronics</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+                                <i class="fa fa-phone"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70">+86 18816761182</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+                                <i class="fa fa-envelope"></i>
+                            </div>
+                            <p class="text-sm text-lightGlow/70">909323609@qq.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="h-px bg-neonBlue/10 my-8"></div>
+            
+            <div class="text-center">
+                <p class="text-lightGlow/50 text-sm lang-zh">© 2023 深圳市鑫昱智能电子科技有限公司 版权所有</p>
+                <p class="text-lightGlow/50 text-sm lang-en hidden">© 2023 Shenzhen Xinyu Intelligent Electronics. All rights reserved</p>
+                <!-- 日语和韩语内容省略 -->
+                
+                <p class="text-neonBlue/60 text-xs mt-3 font-mono lang-zh text-glow">POWERED BY INNOVATION · PRECISION · TECHNOLOGY</p>
+                <p class="text-neonBlue/60 text-xs mt-3 font-mono lang-en hidden text-glow">POWERED BY INNOVATION · PRECISION · TECHNOLOGY</p>
+                <!-- 日语和韩语内容省略 -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- 提示消息组件 -->
+    <div id="notification" class="fixed bottom-6 right-6 bg-darkBlue text-lightGlow px-5 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50 border border-neonBlue/30">
+        <div class="w-8 h-8 rounded-full bg-tech-gradient/20 flex items-center justify-center text-accentCyan">
+            <i class="fa fa-check-circle"></i>
+        </div>
+        <span id="notification-text" class="font-mono text-sm"></span>
+    </div>
+
+    <script>
+        // 创建动态粒子背景
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                
+                // 随机粒子属性
+                const size = Math.random() * 3 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 60 + 30;
+                const delay = Math.random() * 10;
+                const opacity = Math.random() * 0.5 + 0.1;
+                
+                // 设置粒子样式
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: rgba(0, 188, 212, ${opacity});
+                    border-radius: 50%;
+                    top: ${posY}%;
+                    left: ${posX}%;
+                    animation: float ${duration}s linear ${delay}s infinite;
+                    pointer-events: none;
+                `;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // 添加浮动动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% {
+                    transform: translateY(0) translateX(0);
+                }
+                25% {
+                    transform: translateY(-10px) translateX(10px);
+                }
+                50% {
+                    transform: translateY(-20px) translateX(0);
+                }
+                75% {
+                    transform: translateY(-10px) translateX(-10px);
+                }
+                100% {
+                    transform: translateY(0) translateX(0);
+                }
+            }
+            
+            @keyframes dash {
+                to {
+                    stroke-dashoffset: -10;
+                }
+            }
+            
+            .animate-dash {
+                animation: dash 3s linear infinite;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 数字计数动画
+        function animateCounter(id, target, duration = 2000) {
+            const element = document.getElementById(id);
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    clearInterval(timer);
+                    element.textContent = target;
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+        
+        // 初始化销售图表
+        function initSalesChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // 图表数据
+            const years = ['2018', '2019', '2020', '2021', '2022'];
+            const salesData = [350, 520, 780, 950, 1280];
+            
+            // 创建渐变背景
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(0, 188, 212, 0.4)');
+            gradient.addColorStop(1, 'rgba(0, 188, 212, 0)');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: '销售额(万元)',
+                        label: 'Sales (10k yuan)',
+                        data: salesData,
+                        borderColor: '#00BCD4',
+                        backgroundColor: gradient,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#00BCD4',
+                        pointBorderColor: '#0A1128',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#E0F7FA',
+                                font: {
+                                    family: 'Space Grotesk'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(30, 136, 229, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(224, 247, 250, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(30, 136, 229, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(224, 247, 250, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 显示通知消息
+        function showNotification(message, isSuccess = true) {
+            const notification = document.getElementById('notification');
+            const textElement = document.getElementById('notification-text');
+            const icon = notification.querySelector('i');
+            
+            // 设置消息内容
+            textElement.textContent = message;
+            
+            // 更改图标和样式
+            if (isSuccess) {
+                icon.className = 'fa fa-check-circle';
+                notification.classList.remove('border-red-500/30');
+                notification.classList.add('border-neonBlue/30');
+                icon.parentElement.classList.remove('bg-red-500/20');
+                icon.parentElement.classList.add('bg-tech-gradient/20');
+                icon.classList.remove('text-red-400');
+                icon.classList.add('text-accentCyan');
+            } else {
+                icon.className = 'fa fa-exclamation-circle';
+                notification.classList.remove('border-neonBlue/30');
+                notification.classList.add('border-red-500/30');
+                icon.parentElement.classList.remove('bg-tech-gradient/20');
+                icon.parentElement.classList.add('bg-red-500/20');
+                icon.classList.remove('text-accentCyan');
+                icon.classList.add('text-red-400');
+            }
+            
+            // 显示通知
+            notification.classList.remove('translate-y-20', 'opacity-0');
+            notification.classList.add('translate-y-0', 'opacity-100');
+            
+            // 3秒后隐藏通知
+            setTimeout(() => {
+                notification.classList.remove('translate-y-0', 'opacity-100');
+                notification.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+        
+        // 语言切换功能
+        function setupLanguageSwitcher() {
+            const langBtns = document.querySelectorAll('.lang-btn');
+            const userLang = navigator.language || navigator.userLanguage;
+            let defaultLang = 'zh'; // 默认中文
+            
+            // 检查本地存储中的语言偏好
+            const savedLang = localStorage.getItem('preferredLanguage');
+            if (savedLang) {
+                defaultLang = savedLang;
+                switchLanguage(defaultLang);
+            } else {
+                // 根据浏览器语言设置默认语言
+                if (userLang.includes('en')) {
+                    defaultLang = 'en';
+                } else if (userLang.includes('ja')) {
+                    defaultLang = 'ja';
+                } else if (userLang.includes('ko')) {
+                    defaultLang = 'ko';
+                }
+                switchLanguage(defaultLang);
+            }
+            
+            // 为语言按钮添加点击事件
+            langBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lang = btn.getAttribute('data-lang');
+                    switchLanguage(lang);
+                });
+            });
+            
+            // 切换语言的核心函数
+            function switchLanguage(lang) {
+                // 隐藏所有语言元素
+                document.querySelectorAll('[class^="lang-"]').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                
+                // 显示目标语言元素
+                document.querySelectorAll(`.lang-${lang}`).forEach(el => {
+                    el.classList.remove('hidden');
+                    el.classList.add('fade-in');
+                    // 移除动画类以允许下次触发
+                    setTimeout(() => {
+                        el.classList.remove('fade-in');
+                    }, 600);
+                });
+                
+                // 更新活跃按钮状态
+                langBtns.forEach(btn => {
+                    if (btn.getAttribute('data-lang') === lang) {
+                        btn.classList.add('bg-tech-gradient/20', 'border-neonBlue', 'text-accentCyan');
+                    } else {
+                        btn.classList.remove('bg-tech-gradient/20', 'border-neonBlue', 'text-accentCyan');
+                    }
+                });
+                
+                // 存储用户语言偏好
+                localStorage.setItem('preferredLanguage', lang);
+                
+                // 更新图表标签
+                if (window.salesChart) {
+                    initSalesChart();
+                }
+            }
+        }
+        
+        // 表单提交处理
+        function setupFormSubmission() {
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // 简单验证
+                    const name = document.getElementById('name').value;
+                    const email = document.getElementById('email').value;
+                    const message = document.getElementById('message').value;
+                    
+                    if (!name || !email || !message) {
+                        showNotification('请填写所有必填字段', false);
+                        return;
+                    }
+                    
+                    // 模拟表单提交
+                    showNotification('留言发送成功，我们将尽快与您联系');
+                    
+                    // 重置表单
+                    form.reset();
+                });
+            }
+        }
+        
+        // 滚动监听，触发动画
+        function setupScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // 当数据统计区域进入视口时，启动计数器动画
+                        if (entry.target.id === 'counter-1') {
+                            animateCounter('counter-1', 36);
+                            animateCounter('counter-2', 500);
+                            animateCounter('counter-3', 52);
+                            animateCounter('counter-4', 300);
+                        }
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // 观察计数器元素
+            document.querySelectorAll('.digital-counter').forEach(counter => {
+                observer.observe(counter);
+            });
+            
+            // 观察图表元素
+            const chartElement = document.getElementById('salesChart');
+            if (chartElement) {
+                observer.observe(chartElement);
+            }
+        }
+        
+        // 页面滚动时改变导航栏样式
+        function setupScrollEffects() {
+            window.addEventListener('scroll', () => {
+                const header = document.querySelector('header');
+                if (window.scrollY > 50) {
+                    header.classList.add('py-2');
+                    header.classList.remove('py-4');
+                } else {
+                    header.classList.add('py-4');
+                    header.classList.remove('py-2');
+                }
+            });
+        }
+        
+        // 移动端菜单功能
+        function setupMobileMenu() {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('mobile-menu-open');
+                    const icon = menuBtn.querySelector('i');
+                    
+                    if (mobileMenu.classList.contains('mobile-menu-open')) {
+                        icon.className = 'fa fa-times';
+                    } else {
+                        icon.className = 'fa fa-bars';
+                    }
+                });
+                
+                // 点击菜单外区域关闭菜单
+                document.addEventListener('click', (e) => {
+                    if (mobileMenu.classList.contains('mobile-menu-open') && 
+                        !menuBtn.contains(e.target) && 
+                        !mobileMenu.contains(e.target)) {
+                        mobileMenu.classList.remove('mobile-menu-open');
+                        const icon = menuBtn.querySelector('i');
+                        icon.className = 'fa fa-bars';
+                    }
+                });
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            setupLanguageSwitcher();
+            setupFormSubmission();
+            setupScrollAnimations();
+            setupScrollEffects();
+            initSalesChart();
+            setupMobileMenu();
+        });
+    </script>
+</body>
+</html>

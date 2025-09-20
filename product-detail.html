@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品详情 - LEDCTRL.PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        neonPurple: '#9C27B0',
+                        neonPink: '#E91E63',
+                    },
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-cyan {
+                text-shadow: 0 0 15px rgba(0, 188, 212, 0.8), 0 0 30px rgba(0, 188, 212, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-cyan {
+                box-shadow: 0 0 12px rgba(0, 188, 212, 0.7), 0 0 24px rgba(0, 188, 212, 0.3);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-tech-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 50%, #00BCD4 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+            }
+            .product-card-hover {
+                transition: all 0.3s ease;
+            }
+            .product-card-hover:hover {
+                transform: translateY(-8px);
+            }
+            .filter-active {
+                background: rgba(0, 188, 212, 0.2);
+                border-color: rgba(0, 188, 212, 0.8);
+                color: #00BCD4;
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 导入科技感字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    </style>
+</head>
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space">
+    <!-- 动态粒子背景 -->
+    <div id="particle-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- 顶部导航 -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                        <i class="fa fa-microchip text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                        LED<span class="text-accentCyan">CTRL</span>.PRO
+                    </h1>
+                </a>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-6 site-nav">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="products.html" class="text-accentCyan transition-colors font-medium lang-zh">产品中心</a>
+                <a href="products.html" class="text-accentCyan transition-colors font-medium lang-en hidden">Products</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Technical Support</a>
+                <a href="about-us.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About Us</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">联系我们</a>
+                <a href="contact.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Contact</a>
+            </nav>
+            
+            <div class="flex gap-2">
+                <button class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        (function(){
+            try{
+                if (!document.querySelector('.site-nav')) return;
+                if (document.body.dataset.siteNavInit) return;
+                document.body.dataset.siteNavInit = '1';
+                const path = location.pathname.split('/').pop() || 'index.html';
+                document.querySelectorAll('.site-nav a').forEach(a=>{
+                    if (a.getAttribute('href') === path) {
+                        a.classList.add('active','text-accentCyan');
+                        a.classList.remove('text-lightGlow/70');
+                    }
+                });
+            }catch(e){}
+        })();
+    </script>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors">首页</a>
+        <span class="mx-2">/</span>
+        <a href="products.html" class="hover:text-accentCyan transition-colors">产品中心</a>
+        <span class="mx-2">/</span>
+        <span class="text-accentCyan" id="breadcrumb-product">产品详情</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <!-- 产品图片和基本信息 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <div class="relative">
+                    <img id="product-image" src="https://picsum.photos/600/400" alt="产品图片" class="w-full rounded-xl border border-neonBlue/30">
+                    <div id="product-badges" class="absolute top-4 left-4 flex gap-2">
+                        <span class="bg-neonPink text-white text-xs px-2 py-1 rounded-md font-mono">新品</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <div id="product-category" class="text-accentCyan font-mono mb-2">WiFi控制器</div>
+                    <h1 id="product-name" class="text-2xl md:text-3xl font-bold mb-4">XYL-W200 WiFi智能控制器</h1>
+                    <div id="product-price" class="text-2xl font-bold text-white mb-4">¥159</div>
+                    <p id="product-desc" class="text-lightGlow/70 mb-6">支持WiFi远程控制，兼容Amazon Alexa和Google Home</p>
+                    
+                    <div class="mb-6 p-4 bg-darkBlue/30 rounded-lg border border-neonBlue/20">
+                        <h3 class="font-bold mb-3 text-accentCyan">主要特性</h3>
+                        <ul id="product-features" class="space-y-2">
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check text-accentCyan mt-1"></i>
+                                <span>WiFi远程控制，支持手机APP</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check text-accentCyan mt-1"></i>
+                                <span>兼容Amazon Alexa和Google Home语音控制</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check text-accentCyan mt-1"></i>
+                                <span>支持定时和场景设置</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="flex gap-4 mb-6">
+                        <button class="flex-1 px-6 py-3 bg-tech-gradient text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span>立即购买</span>
+                        </button>
+                        <button id="add-to-compare" class="px-4 py-3 border border-neonBlue/30 rounded-lg hover:border-neonBlue transition-colors">
+                            <i class="fa fa-balance-scale"></i>
+                        </button>
+                        <button id="add-to-favorites" class="px-4 py-3 border border-neonBlue/30 rounded-lg hover:border-neonBlue transition-colors">
+                            <i class="fa fa-heart-o"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <a href="#" class="text-sm text-neonBlue hover:text-accentCyan transition-colors flex items-center gap-1">
+                            <i class="fa fa-download"></i>
+                            <span>技术文档</span>
+                        </a>
+                        <a href="#" class="text-sm text-neonBlue hover:text-accentCyan transition-colors flex items-center gap-1">
+                            <i class="fa fa-video-camera"></i>
+                            <span>视频教程</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品详情选项卡 -->
+            <div class="mb-12">
+                <div class="border-b border-neonBlue/20 mb-6">
+                    <div class="flex gap-6 overflow-x-auto">
+                        <button class="tab-button py-3 border-b-2 border-accentCyan text-accentCyan font-medium whitespace-nowrap" data-tab="details">
+                            产品详情
+                        </button>
+                        <button class="tab-button py-3 border-b-2 border-transparent text-lightGlow/70 hover:text-accentCyan transition-colors whitespace-nowrap" data-tab="specs">
+                            技术规格
+                        </button>
+                        <button class="tab-button py-3 border-b-2 border-transparent text-lightGlow/70 hover:text-accentCyan transition-colors whitespace-nowrap" data-tab="apps">
+                            应用案例
+                        </button>
+                    </div>
+                </div>
+                
+                <div>
+                    <div id="tab-details" class="tab-content">
+                        <div class="prose prose-invert max-w-none">
+                            <h3 class="text-accentCyan mb-4">产品概述</h3>
+                            <p class="mb-4">XYL-W200是一款高性能的WiFi智能控制器，专为现代智能照明系统设计。它采用先进的无线通信技术，支持2.4GHz WiFi网络，可以通过手机APP进行远程控制，同时兼容Amazon Alexa和Google Home语音助手，实现智能家居无缝集成。</p>
+                            
+                            <h3 class="text-accentCyan mb-4">核心功能</h3>
+                            <ul class="list-disc list-inside mb-4 space-y-2">
+                                <li>支持远程APP控制，随时随地管理灯光</li>
+                                <li>语音控制兼容主流智能家居平台</li>
+                                <li>多种场景模式一键切换</li>
+                                <li>定时开关功能，自动化管理</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div id="tab-specs" class="tab-content hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-darkBlue/30 rounded-lg p-6 border border-neonBlue/20">
+                                <h3 class="font-bold mb-4 text-accentCyan">基本参数</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">输入电压</span>
+                                        <span class="font-mono">DC 5-24V</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">最大输出</span>
+                                        <span class="font-mono">10A</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">无线协议</span>
+                                        <span class="font-mono">WiFi 802.11b/g/n</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-darkBlue/30 rounded-lg p-6 border border-neonBlue/20">
+                                <h3 class="font-bold mb-4 text-accentCyan">技术特性</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">支持的语音助手</span>
+                                        <span class="font-mono">Amazon Alexa, Google Home</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">APP支持</span>
+                                        <span class="font-mono">iOS和Android</span>
+                                    </div>
+                                    <div class="flex justify-between py-2 border-b border-neonBlue/10">
+                                        <span class="text-lightGlow/70">安全性</span>
+                                        <span class="font-mono">WPA2加密</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="tab-apps" class="tab-content hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-darkBlue/30 rounded-xl overflow-hidden border border-neonBlue/20">
+                                <img src="https://picsum.photos/400/300" alt="智能家居照明" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold mb-2">智能家居照明</h3>
+                                    <p class="text-lightGlow/70">适用于家庭各种LED灯具的智能控制，创造舒适的家居光环境</p>
+                                </div>
+                            </div>
+                            <div class="bg-darkBlue/30 rounded-xl overflow-hidden border border-neonBlue/20">
+                                <img src="https://picsum.photos/400/300" alt="商业场所照明" class="w-full h-48 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold mb-2">商业场所照明</h3>
+                                    <p class="text-lightGlow/70">适合商店、餐厅等商业场所的灯光场景控制，提升商业氛围</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 相关产品推荐 -->
+            <div class="mb-12">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-8 h-px bg-neonBlue"></div>
+                    <h2 class="text-xl font-bold text-accentCyan">相关产品</h2>
+                    <div class="flex-1 h-px bg-neonBlue"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="related-products">
+                    <!-- 相关产品将通过JS动态加载 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-darkBlue/50 backdrop-blur-md border-t border-neonBlue/20 relative z-10">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-tech-gradient flex items-center justify-center">
+                            <i class="fa fa-microchip text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold font-mono">LEDCTRL.PRO</h3>
+                    </div>
+                    <p class="text-lightGlow/70 mb-4">专业LED控制器解决方案提供商</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-8 h-8 rounded-full bg-neonBlue/20 flex items-center justify-center hover:bg-neonBlue transition-colors">
+                            <i class="fa fa-facebook text-lightGlow"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-neonBlue/20 flex items-center justify-center hover:bg-neonBlue transition-colors">
+                            <i class="fa fa-twitter text-lightGlow"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-neonBlue/20 flex items-center justify-center hover:bg-neonBlue transition-colors">
+                            <i class="fa fa-instagram text-lightGlow"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4 text-accentCyan">产品分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">WiFi控制器</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">DMX控制器</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">音乐同步控制器</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">LED电源</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4 text-accentCyan">技术支持</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">产品手册</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">常见问题</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">固件下载</a></li>
+                        <li><a href="#" class="text-lightGlow/70 hover:text-accentCyan transition-colors">视频教程</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4 text-accentCyan">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start gap-2">
+                            <i class="fa fa-map-marker text-accentCyan mt-1"></i>
+                            <span class="text-lightGlow/70">深圳市南山区科技园</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa fa-phone text-accentCyan mt-1"></i>
+                            <span class="text-lightGlow/70">0755-12345678</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa fa-envelope-o text-accentCyan mt-1"></i>
+                            <span class="text-lightGlow/70">support@ledctrl.pro</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-neonBlue/20 mt-12 pt-8 text-center text-lightGlow/50 text-sm">
+                <p>© 2023 LEDCTRL.PRO 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 模拟产品数据
+        const productData = {
+            id: 1,
+            name: "XYL-W200 WiFi智能控制器",
+            category: "WiFi控制器",
+            price: 159,
+            description: "支持WiFi远程控制，兼容Amazon Alexa和Google Home",
+            image: "https://picsum.photos/600/400",
+            features: [
+                "WiFi远程控制，支持手机APP",
+                "兼容Amazon Alexa和Google Home语音控制",
+                "支持定时和场景设置",
+                "多设备联动控制",
+                "固件在线升级"
+            ]
+        };
+
+        // 模拟相关产品数据
+        const relatedProducts = [
+            {
+                id: 2,
+                name: "XYL-DMX512专业控制器",
+                category: "DMX控制器",
+                price: 289,
+                image: "https://picsum.photos/300/200?random=1"
+            },
+            {
+                id: 3,
+                name: "XYL-M100音乐同步控制器",
+                category: "音乐控制器",
+                price: 199,
+                image: "https://picsum.photos/300/200?random=2"
+            },
+            {
+                id: 4,
+                name: "XYL-W100入门级WiFi控制器",
+                category: "WiFi控制器",
+                price: 99,
+                image: "https://picsum.photos/300/200?random=3"
+            },
+            {
+                id: 5,
+                name: "XYL-P240 LED电源适配器",
+                category: "电源配件",
+                price: 89,
+                image: "https://picsum.photos/300/200?random=4"
+            }
+        ];
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载产品详情
+            loadProductDetails();
+            
+            // 加载相关产品
+            loadRelatedProducts();
+            
+            // 初始化标签页切换
+            initTabs();
+            
+            // 初始化收藏和比较功能
+            initProductActions();
+        });
+
+        // 加载产品详情
+        function loadProductDetails() {
+            // 从URL获取产品ID（这里简化处理，实际应该从URL参数获取）
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id') || 1;
+            
+            // 更新页面内容
+            document.getElementById('breadcrumb-product').textContent = productData.name;
+            document.getElementById('product-name').textContent = productData.name;
+            document.getElementById('product-category').textContent = productData.category;
+            document.getElementById('product-price').textContent = `¥${productData.price}`;
+            document.getElementById('product-desc').textContent = productData.description;
+            document.getElementById('product-image').src = productData.image;
+            
+            // 更新产品特性
+            const featuresContainer = document.getElementById('product-features');
+            featuresContainer.innerHTML = '';
+            productData.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2';
+                li.innerHTML = `
+                    <i class="fa fa-check text-accentCyan mt-1"></i>
+                    <span>${feature}</span>
+                `;
+                featuresContainer.appendChild(li);
+            });
+        }
+
+        // 加载相关产品
+        function loadRelatedProducts() {
+            const container = document.getElementById('related-products');
+            container.innerHTML = '';
+            
+            relatedProducts.forEach(product => {
+                const productElement = document.createElement('div');
+                productElement.className = 'bg-darkBlue/30 rounded-xl overflow-hidden border border-neonBlue/20 product-card-hover';
+                productElement.innerHTML = `
+                    <a href="product-detail.html?id=${product.id}">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-40 object-cover">
+                        <div class="p-4">
+                            <div class="text-sm text-accentCyan font-mono mb-1">${product.category}</div>
+                            <h3 class="font-bold mb-2">${product.name}</h3>
+                            <div class="flex justify-between items-center">
+                                <span class="text-white font-bold">¥${product.price}</span>
+                                <button class="px-3 py-1 bg-neonBlue/20 text-neonBlue rounded-md text-sm hover:bg-neonBlue hover:text-white transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                `;
+                container.appendChild(productElement);
+            });
+        }
+
+        // 初始化标签页切换
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    
+                    // 更新按钮状态
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('border-accentCyan', 'text-accentCyan');
+                        btn.classList.add('border-transparent', 'text-lightGlow/70');
+                    });
+                    button.classList.add('border-accentCyan', 'text-accentCyan');
+                    button.classList.remove('border-transparent', 'text-lightGlow/70');
+                    
+                    // 更新内容显示
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+                });
+            });
+        }
+
+        // 初始化收藏和比较功能
+        function initProductActions() {
+            const favoritesButton = document.getElementById('add-to-favorites');
+            const compareButton = document.getElementById('add-to-compare');
+            
+            favoritesButton.addEventListener('click', function() {
+                this.classList.toggle('text-neonPink');
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-heart-o')) {
+                    icon.classList.remove('fa-heart-o');
+                    icon.classList.add('fa-heart');
+                } else {
+                    icon.classList.remove('fa-heart');
+                    icon.classList.add('fa-heart-o');
+                }
+            });
+            
+            compareButton.addEventListener('click', function() {
+                this.classList.toggle('filter-active');
+            });
+        }
+    </script>
+</body>
+</html>

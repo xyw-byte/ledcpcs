@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>触摸系列 - LEDCTRL.PRO</title>
+
+    <!-- 资源预加载和优化 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 使用精简版Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        techBlue: '#0B3D91',
+                        neonBlue: '#1E88E5',
+                        deepSpace: '#0A1128',
+                        lightGlow: '#E0F7FA',
+                        accentCyan: '#00BCD4',
+                        darkBlue: '#0F2B5B',
+                        touchGold: '#FFD700',
+                        touchSilver: '#C0C0C0',
+                        touchRose: '#FF69B4',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-glow {
+                text-shadow: 0 0 15px rgba(30, 136, 229, 0.8), 0 0 30px rgba(30, 136, 229, 0.4);
+            }
+            .text-glow-touch {
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 12px rgba(30, 136, 229, 0.7), 0 0 24px rgba(30, 136, 229, 0.3);
+            }
+            .border-glow-touch {
+                box-shadow: 0 0 12px rgba(255, 215, 0, 0.5), 0 0 24px rgba(255, 215, 0, 0.2);
+            }
+            .bg-tech-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #1E88E5 100%);
+            }
+            .bg-touch-gradient {
+                background: linear-gradient(135deg, #0B3D91 0%, #FFD700 100%);
+            }
+            .bg-touch-gradient-animated {
+                background: linear-gradient(135deg, #0B3D91 0%, #FFB6C1 50%, #FFD700 100%);
+                background-size: 200% 200%;
+                animation: gradientShift 8s ease infinite;
+            }
+            .bg-grid-tech {
+                background-image: 
+                    linear-gradient(rgba(30, 136, 229, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 136, 229, 0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+            }
+            .product-card-hover {
+                transition: all 0.3s ease;
+            }
+            .product-card-hover:hover {
+                transform: translateY(-8px);
+            }
+            .filter-active {
+                background: rgba(255, 215, 0, 0.2);
+                border-color: rgba(255, 215, 0, 0.8);
+                color: #FFD700;
+            }
+            .feature-card {
+                transition: all 0.3s ease;
+            }
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(255, 215, 0, 0.1);
+            }
+            .touch-indicator {
+                position: relative;
+                overflow: hidden;
+            }
+            .touch-indicator::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 30px;
+                height: 30px;
+                background: rgba(255, 215, 0, 0.3);
+                border-radius: 50%;
+                transform: translate(-50%, -50%) scale(0);
+                animation: touchPulse 2s infinite;
+            }
+            @keyframes touchPulse {
+                0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+            }
+            @keyframes gradientShift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-deepSpace text-lightGlow min-h-screen bg-grid-tech font-space">
+    <!-- 动态粒子背景 -->
+    <div id="particle-container"
+        class="fixed inset-0 pointer-events-none z-0 opacity-0 transition-opacity duration-1000"></div>
+
+    <!-- 顶部导航 -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-md bg-deepSpace/90 border-b border-neonBlue/20 transition-all duration-300 shadow-lg shadow-neonBlue/5">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-tech-gradient-animated flex items-center justify-center hexagon">
+                        <i class="fa fa-microchip text-white text-xl"></i>
+                    </div>
+                    <h1
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                        LED<span class="text-accentCyan">CTRL</span>.PRO
+                    </h1>
+                </a>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html"
+                    class="text-accentCyan border-b-2 border-accentCyan pb-0.5 font-medium text-glow-cyan lang-ko hidden">제품
+                    센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </nav>
+
+            <div class="flex gap-2">
+                <button data-lang="zh"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10 filter-active">中文</button>
+                <button data-lang="en"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">English</button>
+                <button data-lang="ja"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">日本語</button>
+                <button data-lang="ko"
+                    class="lang-btn px-3 py-1.5 rounded-lg border border-neonBlue/30 hover:border-neonBlue text-sm transition-all hover:bg-neonBlue/10">한국어</button>
+
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 rounded-lg border border-neonBlue/30 hover:border-neonBlue transition-all hover:bg-neonBlue/10"
+                    aria-label="菜单">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu"
+            class="hidden md:hidden absolute top-full left-0 right-0 bg-deepSpace/95 backdrop-blur-md border-t border-neonBlue/20 px-6 py-4 transform transition-transform duration-300 origin-top">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">首页</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+                <a href="index.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-zh">产品中心</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-en hidden">Products</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ja hidden">製品センター</a>
+                <a href="products.html" class="text-accentCyan font-medium text-glow-cyan lang-ko hidden">제품 센터</a>
+
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">技术支持</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">Support</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">技術サポート</a>
+                <a href="technical-support.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">기술 지원</a>
+
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-zh">关于我们</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-en hidden">About</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ja hidden">会社概要</a>
+                <a href="about-us.html"
+                    class="text-lightGlow/70 hover:text-accentCyan transition-colors lang-ko hidden">회사 소개</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container mx-auto px-6 py-4 text-sm text-lightGlow/60 relative z-10">
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-zh">首页</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-en hidden">Home</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ja hidden">ホーム</a>
+        <a href="index.html" class="hover:text-accentCyan transition-colors lang-ko hidden">홈</a>
+
+        <span class="mx-2">/</span>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-zh">产品中心</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-en hidden">Products</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ja hidden">製品センター</a>
+        <a href="products.html" class="hover:text-accentCyan transition-colors lang-ko hidden">제품 센터</a>
+
+        <span class="mx-2">/</span>
+        <span class="text-touchGold text-glow-touch lang-zh">触摸系列</span>
+        <span class="text-touchGold text-glow-touch lang-en hidden">Touch Series</span>
+        <span class="text-touchGold text-glow-touch lang-ja hidden">タッチシリーズ</span>
+        <span class="text-touchGold text-glow-touch lang-ko hidden">터치 시리즈</span>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <!-- 系列标题区域 -->
+        <div class="max-w-6xl mx-auto mb-12">
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-24 h-24 md:w-32 md:h-32 bg-touch-gradient-animated flex items-center justify-center rounded-xl flex-shrink-0">
+                    <i class="fa fa-hand-pointer-o text-5xl text-white touch-indicator"></i>
+                </div>
+                <div>
+                    <div class="inline-block px-4 py-1 rounded bg-darkBlue/60 backdrop-blur-sm border border-touchGold/30 mb-4">
+                        <span
+                            class="text-xs uppercase tracking-wider text-touchGold font-mono text-glow-touch lang-zh">产品系列</span>
+                        <span
+                            class="text-xs uppercase tracking-wider text-touchGold font-mono text-glow-touch lang-en hidden">Product
+                            Series</span>
+                    </div>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow-touch lang-zh">
+                        智能触摸控制系列
+                    </h2>
+                    <h2 class="text-[clamp(1.5rem,4vw,2.5rem)] font-bold text-white text-glow-touch lang-en hidden">
+                        Smart Touch Control Series
+                    </h2>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-zh">
+                        我们的触摸系列控制器融合了先进的电容触摸技术与直观的用户界面，通过简单的触摸、滑动和手势操作，即可实现对LED灯光的精准控制。无论是家居、商业还是办公环境，都能提供无与伦比的交互体验。
+                    </p>
+                    <p class="mt-4 text-lightGlow/80 max-w-3xl lang-en hidden">
+                        Our touch series controllers combine advanced capacitive touch technology with an intuitive user interface. Through simple touch, slide and gesture operations, you can achieve precise control of LED lights. Whether it's home, commercial or office environments, they provide an unparalleled interactive experience.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品分类筛选 -->
+        <div class="max-w-6xl mx-auto mb-10">
+            <div class="flex flex-wrap gap-3 mb-8">
+                <button class="category-filter px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all filter-active" data-category="all">
+                    <span class="lang-zh">全部产品</span>
+                    <span class="lang-en hidden">All Products</span>
+                </button>
+                <button class="category-filter px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all" data-category="capacitive">
+                    <span class="lang-zh">电容触摸</span>
+                    <span class="lang-en hidden">Capacitive</span>
+                </button>
+                <button class="category-filter px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all" data-category="panel">
+                    <span class="lang-zh">触摸面板</span>
+                    <span class="lang-en hidden">Touch Panels</span>
+                </button>
+                <button class="category-filter px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all" data-category="integrated">
+                    <span class="lang-zh">集成控制</span>
+                    <span class="lang-en hidden">Integrated</span>
+                </button>
+                <button class="category-filter px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all" data-category="proximity">
+                    <span class="lang-zh">感应触摸</span>
+                    <span class="lang-en hidden">Proximity</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 交互演示 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">触摸交互演示</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Touch Interaction Demo</h3>
+            
+            <div class="bg-darkBlue/20 rounded-xl border border-touchGold/30 p-6 relative overflow-hidden">
+                <div class="aspect-video bg-deepSpace/60 rounded-lg flex items-center justify-center relative">
+                    <!-- 模拟触摸控制器界面 -->
+                    <div class="w-3/4 h-3/4 bg-darkBlue/80 rounded-lg border border-touchGold/40 p-4 flex flex-col">
+                        <!-- 控制器顶部 -->
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="text-touchGold font-mono text-sm">TOUCH-600</div>
+                            <div class="w-3 h-3 rounded-full bg-neonGreen"></div>
+                        </div>
+                        
+                        <!-- 主控制区 -->
+                        <div class="flex-1 flex flex-col items-center justify-center gap-6">
+                            <!-- 电源按钮 -->
+                            <div id="demo-power" class="w-16 h-16 rounded-full bg-touchGold/20 border border-touchGold/40 flex items-center justify-center cursor-pointer hover:bg-touchGold/30 transition-colors">
+                                <i class="fa fa-power-off text-2xl text-touchGold"></i>
+                            </div>
+                            
+                            <!-- 亮度调节滑块 -->
+                            <div class="w-full max-w-xs">
+                                <div class="text-xs text-lightGlow/60 mb-2 flex justify-between">
+                                    <span>0%</span>
+                                    <span class="lang-zh">亮度</span>
+                                    <span class="lang-en hidden">Brightness</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="h-2 bg-darkBlue/60 rounded-full relative">
+                                    <div id="demo-brightness" class="absolute h-full w-1/2 bg-touch-gradient rounded-full"></div>
+                                    <div id="demo-brightness-knob" class="absolute w-4 h-4 bg-touchGold rounded-full -mt-1 cursor-pointer" style="left: 50%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- 颜色选择 -->
+                            <div class="grid grid-cols-5 gap-2 w-full max-w-xs">
+                                <div class="demo-color w-full aspect-square rounded-md bg-white cursor-pointer"></div>
+                                <div class="demo-color w-full aspect-square rounded-md bg-red-500 cursor-pointer"></div>
+                                <div class="demo-color w-full aspect-square rounded-md bg-green-500 cursor-pointer"></div>
+                                <div class="demo-color w-full aspect-square rounded-md bg-blue-500 cursor-pointer"></div>
+                                <div class="demo-color w-full aspect-square rounded-md bg-yellow-500 cursor-pointer"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 触摸指示器 -->
+                    <div id="demo-touch-indicator" class="absolute w-10 h-10 rounded-full bg-touchGold/30 pointer-events-none hidden"></div>
+                </div>
+                
+                <div class="mt-4 text-sm text-lightGlow/60 lang-zh">
+                    <i class="fa fa-info-circle text-touchGold mr-2"></i>
+                    尝试点击电源按钮、拖动亮度滑块或选择颜色，体验触摸控制的便捷性
+                </div>
+                <div class="mt-4 text-sm text-lightGlow/60 lang-en hidden">
+                    <i class="fa fa-info-circle text-touchGold mr-2"></i>
+                    Try clicking the power button, dragging the brightness slider or selecting colors to experience the convenience of touch control
+                </div>
+            </div>
+        </div>
+
+        <!-- 系列特点 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列特点</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Features</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-hand-pointer-o text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">精准触摸感应</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Precise Touch Sensing</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">0.1mm触摸精度，支持手套操作，防水防污设计</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">0.1mm touch precision, supports glove operation, waterproof and stain-resistant design</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-magic text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">智能手势识别</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Smart Gesture Recognition</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">支持滑动、双击、长按等多种手势，操作直观便捷</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Supports sliding, double-clicking, long-pressing and other gestures for intuitive operation</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-clock-o text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">低功耗待机</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Low Power Standby</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">待机功耗仅0.1W，内置节能算法，延长使用寿命</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Standby power consumption is only 0.1W, with built-in energy-saving algorithm to extend service life</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-lightbulb-o text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">背光触摸反馈</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Backlit Touch Feedback</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">多级亮度LED背光，提供即时视觉反馈，夜间操作更方便</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Multi-level brightness LED backlight provides instant visual feedback for easier night operation</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-plug text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">多协议兼容</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">Multi-protocol Compatibility</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">兼容WiFi、蓝牙等无线控制，支持语音助手集成</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Compatible with WiFi, Bluetooth and other wireless controls, supporting voice assistant integration</p>
+                </div>
+                
+                <div class="feature-card bg-darkBlue/20 rounded-xl border border-touchGold/20 p-5">
+                    <div class="w-12 h-12 bg-touchGold/20 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fa fa-tint text-2xl text-touchGold"></i>
+                    </div>
+                    <h4 class="font-bold mb-2 lang-zh">IP67防护等级</h4>
+                    <h4 class="font-bold mb-2 lang-en hidden">IP67 Protection</h4>
+                    <p class="text-sm text-lightGlow/70 lang-zh">防水防尘设计，适用于浴室、厨房等潮湿环境</p>
+                    <p class="text-sm text-lightGlow/70 lang-en hidden">Waterproof and dustproof design, suitable for humid environments such as bathrooms and kitchens</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 应用场景 -->
+        <div class="max-w-6xl mx-auto mb-16">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">应用场景</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Application Scenarios</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-xl overflow-hidden border border-touchGold/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/1060/600/400" alt="智能家居触摸控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">智能家居</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Smart Home</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">客厅、卧室、厨房等家庭环境的灯光触摸控制</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Touch control for lighting in living rooms, bedrooms, kitchens and other home environments</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-touchGold/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/1059/600/400" alt="商业空间触摸控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">商业空间</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Commercial Spaces</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">酒店、餐厅、商场等商业场所的触摸控制面板</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Touch control panels for hotels, restaurants, shopping malls and other commercial venues</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden border border-touchGold/20 group">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/177/600/400" alt="办公环境触摸控制" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-4 bg-darkBlue/20">
+                        <h4 class="font-bold mb-2 lang-zh">办公环境</h4>
+                        <h4 class="font-bold mb-2 lang-en hidden">Office Environments</h4>
+                        <p class="text-sm text-lightGlow/70 lang-zh">会议室、办公区、接待区的智能触摸控制</p>
+                        <p class="text-sm text-lightGlow/70 lang-en hidden">Intelligent touch control for meeting rooms, office areas and reception areas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品列表 -->
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-xl font-bold mb-6 font-mono lang-zh">系列产品</h3>
+            <h3 class="text-xl font-bold mb-6 font-mono lang-en hidden">Series Products</h3>
+            
+            <!-- 搜索和筛选 -->
+            <div
+                class="mb-8 bg-darkBlue/30 rounded-xl border border-touchGold/20 p-5 shadow-lg shadow-touchGold/5">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <i class="fa fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-lightGlow/50"></i>
+                        <input type="text" id="touch-search" placeholder="搜索触摸控制器型号..."
+                            class="w-full pl-10 pr-4 py-3 bg-deepSpace/60 border border-touchGold/30 rounded-lg focus:outline-none focus:border-touchGold transition-colors text-lightGlow"
+                            aria-label="搜索产品">
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-lightGlow/60 lang-zh">排序方式:</span>
+                        <span class="text-sm text-lightGlow/60 lang-en hidden">Sort by:</span>
+
+                        <select id="touch-sort"
+                            class="bg-darkBlue/60 border border-touchGold/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-touchGold transition-colors">
+                            <option value="newest" class="lang-zh">最新发布</option>
+                            <option value="newest" class="lang-en hidden">Newest</option>
+                            <option value="popular" class="lang-zh">最受欢迎</option>
+                            <option value="popular" class="lang-en hidden">Most Popular</option>
+                            <option value="price-low" class="lang-zh">价格从低到高</option>
+                            <option value="price-low" class="lang-en hidden">Price: Low to High</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 产品网格 -->
+            <div id="touch-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 产品卡片1 - 电容触摸控制器 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="capacitive" data-product-id="touch-600">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/id/160/600/400" alt="TOUCH-600 电容触摸控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-touchGold/80 text-deepSpace text-xs px-2 py-1 rounded font-medium lang-zh">
+                            旗舰款
+                        </div>
+                        <div class="absolute top-3 right-3 bg-touchGold/80 text-deepSpace text-xs px-2 py-1 rounded font-medium lang-en hidden">
+                            Flagship
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            TOUCH-600
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-zh">电容触摸</span>
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-en hidden">Capacitive</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            6通道电容触摸控制器，支持滑动调光，手势识别，IP67防水，适合浴室和厨房
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            6-channel capacitive touch controller with slide dimming, gesture recognition, IP67 waterproof, ideal for bathrooms and kitchens
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥299.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=TOUCH-600" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片2 - 触摸面板 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="panel" data-product-id="panel-800">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/id/119/600/400" alt="PANEL-800 智能触摸面板" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-touchRose/80 text-white text-xs px-2 py-1 rounded lang-zh">
+                            新品
+                        </div>
+                        <div class="absolute top-3 right-3 bg-touchRose/80 text-white text-xs px-2 py-1 rounded lang-en hidden">
+                            New
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            PANEL-800
+                            <span class="ml-2 text-xs bg-touchRose/20 text-touchRose px-2 py-0.5 rounded lang-zh">触摸面板</span>
+                            <span class="ml-2 text-xs bg-touchRose/20 text-touchRose px-2 py-0.5 rounded lang-en hidden">Touch Panel</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            8键智能触摸面板，支持场景模式，可联动WiFi设备，适合客厅和会议室
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            8-key smart touch panel with scene modes, compatible with WiFi devices, ideal for living rooms and meeting rooms
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥399.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=PANEL-800" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片3 - 集成控制器 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="integrated" data-product-id="integ-400">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/96/600/400" alt="INTEG-400 集成触摸控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            INTEG-400
+                            <span class="ml-2 text-xs bg-touchSilver/20 text-touchSilver px-2 py-0.5 rounded lang-zh">集成控制</span>
+                            <span class="ml-2 text-xs bg-touchSilver/20 text-touchSilver px-2 py-0.5 rounded lang-en hidden">Integrated</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            4路集成触摸控制器，带LCD显示屏，支持定时功能，适合办公环境
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            4-channel integrated touch controller with LCD display, supports timing function, ideal for office environments
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥249.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=INTEG-400" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片4 - 感应触摸控制器 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="proximity" data-product-id="prox-300">
+                    <div class="h-48 bg-darkBlue/40 relative overflow-hidden">
+                        <img src="https://picsum.photos/id/180/600/400" alt="PROX-300 感应触摸控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute top-3 right-3 bg-touchGold/80 text-deepSpace text-xs px-2 py-1 rounded font-medium lang-zh">
+                            热销
+                        </div>
+                        <div class="absolute top-3 right-3 bg-touchGold/80 text-deepSpace text-xs px-2 py-1 rounded font-medium lang-en hidden">
+                            Hot
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            PROX-300
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-zh">感应触摸</span>
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-en hidden">Proximity</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            3通道非接触感应控制器，支持挥手感应，适合卫生要求高的环境
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            3-channel non-contact sensor controller with wave sensing, ideal for environments with high hygiene requirements
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥199.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=PROX-300" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片5 - 触摸条控制器 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="capacitive" data-product-id="touchbar-500">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/102/600/400" alt="TOUCHBAR-500 触摸条控制器" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            TOUCHBAR-500
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-zh">电容触摸</span>
+                            <span class="ml-2 text-xs bg-touchGold/20 text-touchGold px-2 py-0.5 rounded lang-en hidden">Capacitive</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            长条形触摸控制器，支持滑动调色温，亮度，适合梳妆台和展示柜
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            Long strip touch controller with slide adjustment for color temperature and brightness, ideal for vanities and display cabinets
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥159.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=TOUCHBAR-500" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品卡片6 - 玻璃触摸面板 -->
+                <div class="bg-darkBlue/20 rounded-xl border border-touchGold/20 overflow-hidden product-card-hover group product-card" data-category="panel" data-product-id="glass-700">
+                    <div class="h-48 bg-darkBlue/40 overflow-hidden">
+                        <img src="https://picsum.photos/id/201/600/400" alt="GLASS-700 玻璃触摸面板" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold mb-2 flex items-center">
+                            GLASS-700
+                            <span class="ml-2 text-xs bg-touchRose/20 text-touchRose px-2 py-0.5 rounded lang-zh">触摸面板</span>
+                            <span class="ml-2 text-xs bg-touchRose/20 text-touchRose px-2 py-0.5 rounded lang-en hidden">Touch Panel</span>
+                        </h4>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-zh">
+                            10点触控玻璃面板，全贴合工艺，支持自定义界面，适合高端场所
+                        </p>
+                        <p class="text-sm text-lightGlow/70 mb-4 lang-en hidden">
+                            10-point touch glass panel with full lamination technology, supports custom interface, ideal for high-end venues
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-touchGold font-mono">¥599.00</span>
+                            <div class="flex gap-2">
+                                <a href="product-detail.html?model=GLASS-700" 
+                                    class="px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <span class="lang-zh">查看详情</span>
+                                    <span class="lang-en hidden">Details</span>
+                                </a>
+                                <button class="compare-btn px-3 py-1.5 rounded-lg border border-touchGold/50 hover:border-touchGold hover:bg-touchGold/10 transition-all text-sm">
+                                    <i class="fa fa-exchange"></i>
+                                    <span class="lang-zh ml-1">比较</span>
+                                    <span class="lang-en hidden ml-1">Compare</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页控制 -->
+            <div class="mt-12 flex justify-center items-center gap-2 flex-wrap">
+                <button id="prev-touch-page"
+                    class="px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="上一页">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+
+                <div id="touch-pagination" class="flex gap-1">
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-touchGold/30 hover:border-touchGold transition-all filter-active">1</button>
+                    <button class="w-9 h-9 flex items-center justify-center rounded-lg border border-touchGold/30 hover:border-touchGold transition-all">2</button>
+                </div>
+
+                <button id="next-touch-page"
+                    class="px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all"
+                    aria-label="下一页">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+
+                <div class="ml-4 text-sm text-lightGlow/60">
+                    <span class="lang-zh">第</span>
+                    <span class="lang-en hidden">Page</span>
+                    <span id="current-touch-page" class="text-touchGold mx-1">1</span>
+                    <span class="lang-zh">页，共</span>
+                    <span class="lang-en hidden">of</span>
+                    <span id="total-touch-pages" class="text-touchGold mx-1">2</span>
+                    <span class="lang-zh">页</span>
+                    <span class="lang-en hidden">pages</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-20 bg-darkBlue/30 border-t border-touchGold/20 relative z-10">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-tech-gradient-animated flex flex items-center justify-center hexagon">
+                            <i class="fa fa-microchip text-white text-lg"></i>
+                        </div>
+                        <h3
+                            class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-accentCyan to-neonBlue font-mono text-glow">
+                            LED<span class="text-accentCyan">CTRL</span>.PRO
+                        </h3>
+                    </div>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-zh">
+                        专业的LED智能控制系统解决方案提供商，致力于为客户提供高品质、高性能的智能控制产品。
+                    </p>
+                    <p class="text-sm text-lightGlow/60 mb-4 lang-en hidden">
+                        Professional provider of LED intelligent control system solutions, committed to providing customers with high-quality, high-performance intelligent control products.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-8 h-8 rounded-full-full border border-touchGold/30 flex items-center justify-center hover:border-touchGold hover:bg-touchGold/10 transition-all">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8
+                            border border-touchGold/30 flex items-center justify-center hover:border-touchGold hover:bg-touchGold/10 transition-all">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8
+                            border border-touchGold/30 flex items-center justify-center hover:border-touchGold hover:bg-touchGold/10 transition-all">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8
+                            border border-touchGold/30 flex items-center justify-center hover:border-touchGold hover:bg-touchGold/10 transition-all">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">产品系列</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Product Series</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">WiFi系列</a></li>
+                        <li><a href="wifi-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">WiFi Series</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">蓝牙系列</a></li>
+                        <li><a href="bluetooth-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">Bluetooth Series</a></li>
+                        <li><a href="rf-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">RF系列</a></li>
+                        <li><a href="rf-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">RF Series</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover-text-touchGold transition-colors lang-zh">红外系列</a></li>
+                        <li><a href="ir-series.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">IR Series</a></li>
+                        <li><a href="touch-series.html" class="text-touchGold transition-colors lang-zh">触摸系列</a></li>
+                        <li><a href="touch-series.html" class="text-touchGold transition-colors lang-en hidden">Touch Series</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">支持与服务</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Support & Services</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">技术支持</a></li>
+                        <li><a href="technical-support.html" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">Technical Support</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">下载中心</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">Download Center</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">常见问题</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">FAQ</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-zh">联系我们</a></li>
+                        <li><a href="#" class="text-lightGlow/60 hover:text-touchGold transition-colors lang-en hidden">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 lang-zh">联系我们</h4>
+                    <h4 class="font-bold mb-4 lang-en hidden">Contact Us</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-map-marker mt-1 text-touchGold"></i>
+                            <span class="text-lightGlow/60 lang-zh">上海市浦东新区科技园区88号</span>
+                            <span class="text-lightGlow/60 lang-en hidden">No.88, Science and Technology Park, Pudong New Area, Shanghai</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa fa-phone text-touchGold"></i>
+                            <span class="text-lightGlow/60">+86 21-8888-7777</span>
+                        </li>
+                        <li class="flex items items-center gap-3">
+                            <i class="fa fa-envelope text-touchGold"></i>
+                            <span class="text-lightGlow/60">info@ledctrl.pro</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-touchGold/10 text-center text-lightGlow/40">
+                <p class="lang-zh">© 2023 LEDCTRL.PRO 版权所有 | 沪ICP备12345678号</p>
+                <p class="lang-en hidden">© 2023 LEDCTRL.PRO All Rights Reserved</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 产品比较面板 -->
+    <div id="compare-panel" class="fixed bottom-0 left-0 right-0 bg-darkBlue/95 backdrop-blur-md border border-t border-touchGold/30 p-4 transform translate-y-full transition transition-transform duration-300 z-50">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify justify-between items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa fa-exchange text-touchGold"></i>
+                    <h3 class="font-bold lang-zh">产品比较</h3>
+                    <h3 class="font-bold lang-en hidden">Product Comparison</h3>
+                    <span id="compare-count" class="px-2 py-1 bg-touchGold/20 text-touchGold rounded rounded-full text-xs">0/3</span>
+                </div>
+                <div class="flex gap-3">
+                    <button id="clear-compare" class="px-4 py-2 rounded-lg border border-touchGold/30 hover:border-touchGold transition-all text-sm lang-zh">
+                        清空
+                    </button>
+                    <button id="start-compare" class="px-4 py-2 rounded-lg bg-touch-gradient hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed lang-zh">
+                        开始比较
+                    </button>
+                    <button id="start-compare-en" class="px-4 py-2 rounded-lg bg-touch-gradient hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed lang-en hidden">
+                        Compare
+                    </button>
+                </div>
+            </div>
+            <div id="compare-items" class="mt-4 flex flex flex-wrap gap-2">
+                <!-- 比较项将动态添加到这里 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 语言切换功能
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                
+                // 隐藏所有语言元素
+                document.querySelectorAll('[class*="lang-"]').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                
+                // 显示选中语言元素
+                document.querySelectorAll(`.lang-${lang}`).forEach(el => {
+                    el.classList.remove('hidden');
+                });
+                
+                // 更新按钮样式
+                document.querySelectorAll('.lang-btn').forEach(b => {
+                    b.classList.remove('filter-active');
+                });
+                this.classList.add('filter-active');
+            });
+        });
+
+        // 粒子背景初始化（延迟加载）
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const particleContainer = document.getElementById('particle-container');
+                particleContainer.style.opacity = '1';
+                
+                // 创建触摸系列特有的粒子效果
+                createTouchParticles(50);
+            }, 500);
+        });
+
+        // 创建触摸风格的粒子效果
+        function createTouchParticles(count) {
+            const container = document.getElementById('particle-container');
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                
+                // 随机样式
+                const size = Math.random() * 3 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                
+                // 触摸系列特有的金色和粉色调
+                const colors = [
+                    'rgba(255, 215, 0, 0.6)',
+                    'rgba(255, 105, 180, 0.6)',
+                    'rgba(192, 192, 192, 0.6)',
+                    'rgba(0, 188, 212, 0.6)'
+                ];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: ${color};
+                    border-radius: 50%;
+                    top: ${posY}%;
+                    left: ${posX}%;
+                    animation: float ${duration}s ease-in-out ${delay}s infinite;
+                    opacity: ${Math.random() * 0.5 + 0.2};
+                `;
+                
+                container.appendChild(particle);
+            }
+            
+            // 添加浮动动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes float {
+                    0% { transform: translateY(0) translateX(0); }
+                    50% { transform: translateY(-20px) translateX(10px); }
+                    100% { transform: translateY(0) translateX(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // 触摸交互演示功能
+        function initTouchDemo() {
+            const powerBtn = document.getElementById('demo-power');
+            const brightnessKnob = document.getElementById('demo-brightness-knob');
+            const brightnessBar = document.getElementById('demo-brightness');
+            const touchIndicator = document.getElementById('demo-touch-indicator');
+            const colorOptions = document.querySelectorAll('.demo-color');
+            
+            let isDragging = false;
+            let powerOn = false;
+            
+            // 电源按钮交互
+            powerBtn.addEventListener('click', function(e) {
+                powerOn = !powerOn;
+                
+                if (powerOn) {
+                    this.classList.add('bg-touchGold/30', 'border-glow-touch');
+                    showIndicator(e);
+                } else {
+                    this.classList.remove('bg-touchGold/30', 'border-glow-touch');
+                }
+            });
+            
+            // 亮度滑块交互
+            brightnessKnob.addEventListener('mousedown', startDrag);
+            brightnessKnob.addEventListener('touchstart', startDrag, { passive: true });
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: true });
+            
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+            
+            // 颜色选择交互
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    showIndicator(e);
+                    
+                    // 重置所有选中状态
+                    colorOptions.forEach(opt => opt.classList.remove('border-2', 'border-touchGold'));
+                    
+                    // 设置当前选中
+                    this.classList.add('border-2', 'border-touchGold');
+                });
+            });
+            
+            function startDrag(e) {
+                if (!powerOn) return;
+                
+                isDragging = true;
+                showIndicator(e);
+                drag(e);
+            }
+            
+            function drag(e) {
+                if (!isDragging || !powerOn) return;
+                
+                e.preventDefault();
+                
+                const barRect = brightnessBar.parentElement.getBoundingClientRect();
+                let clientX;
+                
+                if (e.type.includes('mouse')) {
+                    clientX = e.clientX;
+                } else {
+                    clientX = e.touches[0].clientX;
+                }
+                
+                let position = (clientX - barRect.left) / barRect.width;
+                position = Math.max(0, Math.min(1, position));
+                
+                const percentage = position * 100;
+                brightnessKnob.style.left = `${percentage}%`;
+                brightnessBar.style.width = `${percentage}%`;
+                
+                showIndicator(e);
+            }
+            
+            function endDrag() {
+                isDragging = false;
+                touchIndicator.style.display = 'none';
+            }
+            
+            function showIndicator(e) {
+                let clientX, clientY;
+                
+                if (e.type.includes('mouse')) {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                } else {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                }
+                
+                touchIndicator.style.left = `${clientX}px`;
+                touchIndicator.style.top = `${clientY}px`;
+                touchIndicator.style.display = 'block';
+                
+                // 添加脉冲动画
+                touchIndicator.classList.remove('animate-pulse');
+                void touchIndicator.offsetWidth; // 重置动画
+                touchIndicator.classList.add('animate-pulse');
+            }
+        }
+
+        // 产品比较功能实现
+        const compareProducts = {
+            maxItems: 3,
+            selected: [],
+            
+            init() {
+                // 为所有产品卡片添加比较按钮事件
+                document.querySelectorAll('.product-card').forEach(card => {
+                    const btn = card.querySelector.querySelector('.compare-btn');
+                    if (btn) {
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.toggleProduct(card.dataset.productId);
+                        });
+                    }
+                });
+                
+                // 添加事件监听
+                document.getElementById('clear-compare').addEventListener('click', () => this.clearAll());
+                document.getElementById('start-compare').addEventListener('click', () => this.showComparison());
+                document.getElementById('start-compare-en').addEventListener('click', () => this.showComparison());
+            },
+            
+            toggleProduct(productId) {
+                const index = this.selected.indexOf(productId);
+                
+                if (index > -1) {
+                    // 移除产品
+                    this.selected.splice(index, 1);
+                    this.updateProductCard(productId, false);
+                } else {
+                    // 添加产品，检查是否已达上限
+                    if (this.selected.length >= this.maxItems) {
+                        alert(document.querySelector('.lang-zh').classList.contains('hidden') ? 
+                              `You can compare up to ${this.maxItems} products` : 
+                              `最多只能比较${this.maxItems}个产品`);
+                        return;
+                    }
+                    
+                    this.selected.push(productId);
+                    this.updateProductCard(productId, true);
+                }
+                
+                this.updateComparePanel();
+            },
+            
+            updateProductCard(productId, isSelected) {
+                const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                const btn = card.querySelector('.compare-btn');
+                
+                if (isSelected) {
+                    card.classList.add('border-touchGold', 'border-glow-touch');
+                    btn.innerHTML = '<i class="fa fa-check"></i><span class="lang-zh ml-1">已添加</span><span class="lang-en hidden ml-1">Added</span>';
+                } else {
+                    card.classList.remove('border-touchGold', 'border-glow-touch');
+                    btn.innerHTML = '<i class="fa fa-exchange"></i><span class="lang-zh ml-1">比较</span><span class="lang-en hidden ml-1">Compare</span>';
+                }
+            },
+            
+            updateComparePanel() {
+                const panel = document.getElementById('compare-panel');
+                const countEl = document.getElementById('compare-count');
+                const itemsEl = document.getElementById('compare-items');
+                const compareBtn = document.getElementById('start-compare');
+                const compareBtnEn = document.getElementById('start-compare-en');
+                
+                // 更新计数
+                countEl.textContent = `${this.selected.length}/${this.maxItems}`;
+                
+                // 更新比较项
+                itemsEl.innerHTML = '';
+                this.selected.forEach(productId => {
+                    const product = this.getProductData(productId);
+                    const item = document.createElement('div');
+                    item.className = 'bg-deepSpace/60 rounded-lg px-3 py-2 flex items-center gap-2';
+                    item.innerHTML = `
+                        <span class="text-sm truncate max-w-[120px]">${product.name}</span>
+                        <button class="remove-compare text-lightGlow/50 hover:text-touchRose" data-id="${productId}">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    `;
+                    itemsEl.appendChild(item);
+                });
+                
+                // 添加移除按钮事件
+                document.querySelectorAll('.remove-compare').forEach(btn => {
+                    btn.addEventListener('click', () => this.toggleProduct(btn.dataset.id));
+                });
+                
+                // 控制面板显示/隐藏
+                if (this.selected.length > 0) {
+                    panel.classList.remove('translate-y-full');
+                } else {
+                    panel.classList.add('translate-y-full');
+                }
+                
+                // 控制比较按钮状态
+                const isDisabled = this.selected.length < 2;
+                compareBtn.disabled = isDisabled;
+                compareBtnEn.disabled = isDisabled;
+            },
+            
+            clearAll() {
+                this.selected.forEach(productId => {
+                    this.updateProductCard(productId, false);
+                });
+                this.selected = [];
+                this.updateComparePanel();
+            },
+            
+            showComparison() {
+                if (this.selected.length < 2) return;
+                
+                // 跳转到比较页面，传递选中的产品ID
+                const url = `compare.html?products=${this.selected.join(',')}`;
+                window.location.href = url;
+            },
+            
+            getProductData(productId) {
+                // 触摸系列产品数据
+                const products = {
+                    'touch-600': { name: 'TOUCH-600 电容触摸控制器' },
+                    'panel-800': { name: 'PANEL-800 智能触摸面板' },
+                    'integ-400': { name: 'INTEG-400 集成触摸控制器' },
+                    'prox-300': { name: 'PROX-300 感应触摸控制器' },
+                    'touchbar-500': { name: 'TOUCHBAR-500 触摸条控制器' },
+                    'glass-700': { name: 'GLASS-700 玻璃触摸面板' }
+                };
+                return products[productId] || { name: document.querySelector('.lang-zh').classList.contains('hidden') ? 'Unknown Product' : '未知产品' };
+            }
+        };
+
+        // 产品分类筛选功能
+        function initCategoryFilter() {
+            const filterButtons = document.querySelectorAll('.category-filter');
+            const productCards = document.querySelectorAll('.product-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // 更新按钮样式
+                    filterButtons.forEach(btn => btn.classList.remove('filter-active'));
+                    button.classList.add('filter-active');
+                    
+                    const category = button.getAttribute('data-category');
+                    
+                    // 筛选产品
+                    productCards.forEach(card => {
+                        if (category === 'all' || card.getAttribute('data-category') === category) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        }
+
+        // 分页功能
+        function initPagination() {
+            const prevBtn = document.getElementById('prev-touch-page');
+            const nextBtn = document.getElementById('next-touch-page');
+            const pages = document.querySelectorAll('#touch-pagination button');
+            const currentPageEl = document.getElementById('current-touch-page');
+            
+            prevBtn.addEventListener('click', () => {
+                const currentPage = parseInt(currentPageEl.textContent);
+                if (currentPage > 1) {
+                    currentPageEl.textContent = currentPage - 1;
+                    updatePaginationButtons();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                const currentPage = parseInt(currentPageEl.textContent);
+                const totalPages = parseInt(document.getElementById('total-touch-pages').textContent);
+                if (currentPage < totalPages) {
+                    currentPageEl.textContent = currentPage + 1;
+                    updatePaginationButtons();
+                }
+            });
+            
+            pages.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPageEl.textContent = btn.textContent;
+                    updatePaginationButtons();
+                });
+            });
+            
+            function updatePaginationButtons() {
+                const currentPage = parseInt(currentPageEl.textContent);
+                
+                pages.forEach(btn => {
+                    if (parseInt(btn.textContent) === currentPage) {
+                        btn.classList.add('filter-active');
+                    } else {
+                        btn.classList.remove('filter-active');
+                    }
+                });
+                
+                prevBtn.disabled = currentPage === 1;
+            }
+        }
+
+        // 搜索功能
+        function initSearch() {
+            const searchInput = document.getElementById('touch-search');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const productCards = document.querySelectorAll('#touch-products .product-card');
+                
+                productCards.forEach(card => {
+                    const productName = card.querySelector('h4').textContent.toLowerCase();
+                    const productDesc = card.querySelector('p').textContent.toLowerCase();
+                    
+                    if (productName.includes(searchTerm) || productDesc.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // 页面加载完成后初始化功能
+        document.addEventListener('DOMContentLoaded', () => {
+            compareProducts.init();
+            initCategoryFilter();
+            initPagination();
+            initSearch();
+            initTouchTouchDemo();
+        });
+    </script>
+</body>
+
+</html>
+    
